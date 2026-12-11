@@ -1,0 +1,27 @@
+{
+  "name": "@hireline/generators",
+  "type": "module",
+  "exports": {
+    "./user": {
+      "types": "./src/user/index.ts",
+      "default": "./dist/user/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "build": "tsdown",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix ."
+  },
+  "dependencies": {
+    "@hireline/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@hireline/oxlint-config": "workspace:*",
+    "@hireline/typescript-config": "workspace:*",
+    "fishery": "^2.4.0",
+    "tsdown": "^0.23.4",
+    "typescript": "^7.0.2"
+  }
+}

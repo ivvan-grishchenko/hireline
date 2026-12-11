@@ -1,0 +1,47 @@
+apiVersion: 1
+
+datasources:
+  # uid must be exactly "loki"/"tempo"/"mimir": mlt.json addresses datasources
+  # by these names (its query blocks use datasource.name: "mimir" etc.)
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      derivedFields:
+        - name: traceId
+          datasourceUid: tempo
+          matcherRegex: "traceI[dD]=(\\w+)"
+          url: "$${__value.raw}"
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      nodeGraph:
+        enabled: true
+      serviceMap:
+        datasourceUid: mimir # upstream has 'Mimir' here, which is a uid mismatch
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-500ms"
+        spanEndTimeShift: "500ms"
+        filterByTraceID: false
+        filterBySpanID: false
+      tracesToMetrics:
+        datasourceUid: mimir
+
+  - name: Mimir
+    type: prometheus
+    uid: mimir
+    access: proxy
+    url: http://mimir:9009/prometheus # note the /prometheus path
+    jsonData:
+      httpMethod: POST
+      timeInterval: 2s
+      exemplarTraceIdDestinations:
+        - name: traceID
+          datasourceUid: tempo

@@ -1,0 +1,37 @@
+{
+  "name": "@hireline/contracts",
+  "type": "module",
+  "exports": {
+    "./auth": {
+      "types": "./src/auth/index.ts",
+      "default": "./dist/auth/index.js"
+    },
+    "./error": {
+      "types": "./src/error/index.ts",
+      "default": "./dist/error/index.js"
+    },
+    "./refresh-token": {
+      "types": "./src/refresh-token/index.ts",
+      "default": "./dist/refresh-token/index.js"
+    },
+    "./user": {
+      "types": "./src/user/index.ts",
+      "default": "./dist/user/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix ."
+  },
+  "dependencies": {
+    "@hireline/database": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hireline/oxlint-config": "workspace:*",
+    "@hireline/typescript-config": "workspace:*",
+    "typescript": "^7.0.2"
+  }
+}

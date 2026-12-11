@@ -1,0 +1,69 @@
+# Define the protocols to receive data for.
+# See https://opentelemetry.io/docs/collector/configuration/#receivers
+receivers:
+  # Configure receiving OTLP data via gRPC on port 4317 and HTTP on port 4318.
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+# Define processors to process received data.
+# See https://opentelemetry.io/docs/collector/configuration/#processors
+processors:
+  # Use the in-built `batch` processor to batch up data before writing it for export.
+  # Use the default values for it.
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+
+# Define exporters to data stores.
+# See https://opentelemetry.io/docs/collector/configuration/#exporters
+# Also see https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor#recommended-processors
+exporters:
+  # Exporter for sending trace data to Tempo.
+  otlp/tempo:
+    # Send to the locally running Tempo service.
+    endpoint: tempo:4317
+    # TLS is not enabled for the instance.
+    tls:
+      insecure: true
+
+  # Exporter for sending Prometheus data to Mimir.
+  prometheusremotewrite/mimir:
+    # Send to the locally running Mimir service.
+    endpoint: http://mimir:9009/api/v1/push
+    # TLS is not enabled for the instance.
+    tls:
+      insecure: true
+
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+# Define the full service graph for the OpenTelemetry collector.
+service:
+  # A pipeline can exist for each of the signals received.
+  pipelines:
+    # Define the trace pipeline.
+    traces:
+      # Receive from the `otlp` receiver.
+      receivers: [otlp]
+      # Use the `batch` processor to process received trace spans.
+      processors: [batch]
+      exporters: [otlp/tempo]
+
+    # Define the metrics pipeline.
+    metrics:
+      # Receive metrics from the `otlp` receiver.
+      receivers: [otlp]
+      processors: [batch]
+      # Export to the `prometheusremotewrite` exporter.
+      exporters: [prometheusremotewrite/mimir]
+
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/loki]

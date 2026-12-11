@@ -1,0 +1,35 @@
+{
+  "name": "@hireline/database",
+  "type": "module",
+  "exports": {
+    "./schema": {
+      "types": "./src/schema/index.ts",
+      "default": "./dist/schema/index.mjs"
+    },
+    "./utils": {
+      "types": "./src/utils/index.ts",
+      "default": "./dist/utils/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "build": "tsdown",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:check": "drizzle-kit check"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "drizzle-orm": "1.0.0-rc.5"
+  },
+  "devDependencies": {
+    "@hireline/oxlint-config": "workspace:*",
+    "@hireline/typescript-config": "workspace:*",
+    "@types/node": "^26.6.5",
+    "drizzle-kit": "1.0.0-rc.5",
+    "tsdown": "^0.23.4",
+    "typescript": "^7.0.2"
+  }
+}

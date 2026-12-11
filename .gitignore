@@ -1,0 +1,16 @@
+.idea
+.turbo
+
+# dotenv environment variable files
+.env
+.env.*
+!.env.example
+# Project exclude paths
+/node_modules
+/packages/contracts/dist/
+/packages/contracts/node_modules/
+/packages/database/dist/
+/packages/database/node_modules/
+/packages/generators/dist
+/packages/generators/node_modules
+/apps/web/.tanstack/

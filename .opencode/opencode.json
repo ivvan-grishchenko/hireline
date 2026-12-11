@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "servers": {
+      "penpot": {
+        "type": "remote",
+        "disabled": false,
+        "url": "https://design.penpot.app/mcp/stream?userToken={env:PENPOT_USER_TOKEN}"
+      }
+    }
+  }
+}

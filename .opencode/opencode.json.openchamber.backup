@@ -1,0 +1,22 @@
+{
+  "mcp": {
+    "servers": {
+      "angular": {
+        "type": "local",
+        "command": [
+          "pnpm",
+          "dlx",
+          "-y",
+          "@angular/cli",
+          "mcp"
+        ],
+        "disabled": false
+      },
+      "penpot": {
+        "type": "remote",
+        "disabled": false,
+        "url": "https://design.penpot.app/mcp/stream?userToken={env:PENPOT_USER_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - 5432:5432
+    volumes:
+      - hireline-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # The opentelemetry-collector batches and processes traces sent to it.
+  opentelemetry-collector:
+    image: otel/opentelemetry-collector-contrib:0.154.0
+    ports:
+      - 4317:4317 # OTLP gRPC receiver
+      - 4318:4318 # OTLP http receiver
+      - 55679:55679 # zpages extension
+    volumes:
+      - ./infra/otel/otel.yaml:/etc/otel-collector-config.yaml
+    command:
+      - "--config=/etc/otel-collector-config.yaml"
+
+  # The Grafana dashboarding server.
+  grafana:
+    image: grafana/grafana:13.0.2
+    volumes:
+      - ./infra/grafana/definitions:/var/lib/grafana/dashboards
+      - ./infra/provisioning:/etc/grafana/provisioning
+    ports:
+      - 3000:3000
+    environment:
+      - GF_FEATURE_TOGGLES_ENABLE=flameGraph traceqlSearch correlations traceQLStreaming metricsSummary traceqlEditor traceToMetrics traceToProfiles datatrails
+      - GF_INSTALL_PLUGINS=grafana-lokiexplore-app,grafana-exploretraces-app
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+
+  tempo:
+    image: grafana/tempo:3.0.2
+    ports:
+      - 3200:3200
+    command:
+      - "-target=all"
+      - "-config.file=/etc/tempo.yaml"
+    volumes:
+      - ./infra/tempo/tempo.yaml:/etc/tempo.yaml
+
+  loki:
+    image: grafana/loki:3.7.2
+    ports:
+      - 3100:3100
+    command:
+      - "--pattern-ingester.enabled=true"
+      - "--config.file=/etc/loki/loki.yaml"
+    volumes:
+      - ./infra/loki/loki.yaml:/etc/loki/loki.yaml
+
+  mimir:
+    image: grafana/mimir:3.1.0
+    ports:
+      - 9009:9009
+    command:
+      - "-target=all"
+      - "-ingester.native-histograms-ingestion-enabled=true"
+      - "-config.file=/etc/mimir.yaml"
+    volumes:
+      - ./infra/mimir/mimir.yaml:/etc/mimir.yaml
+
+volumes:
+  hireline-data:
+  grafana:

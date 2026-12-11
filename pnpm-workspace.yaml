@@ -1,0 +1,29 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@parcel/watcher": true
+  "@scarf/scarf": true
+  "@swc/core": true
+  cpu-features: true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  protobufjs: true
+  ssh2: true
+overrides:
+  "@types/pg": 8.23.1
+permissions:
+  "@tanstack/react-router":
+    skills: [react-router, router-query]
+  "@tanstack/react-start":
+    skills: [react-start]
+  drizzle-kit:
+    skills: true
+peerDependencyRules:
+  allowedVersions:
+    "pino-nestjs>@nestjs/common": "12"
+    "pino-nestjs>pino-http": "11"
+skills:
+  dirs:
+    - .opencode/skills
