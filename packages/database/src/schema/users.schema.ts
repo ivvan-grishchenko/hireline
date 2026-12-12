@@ -27,4 +27,4 @@ const usersSelectSchema = createSelectSchema(users);
 const usersInsertSchema = createInsertSchema(users);
 const usersUpdateSchema = createUpdateSchema(users);
 
-export { users, usersSelectSchema, usersInsertSchema, usersUpdateSchema };
+export { users, usersSelectSchema, usersInsertSchema, usersUpdateSchema, rolesEnum };
