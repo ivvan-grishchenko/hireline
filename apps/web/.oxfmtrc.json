@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "singleQuote": true,
+  "ignorePatterns": ["node_modules/**", "dist/**", ".turbo/**"],
+  "sortImports": {
+    "groups": [
+      "type-import",
+      "type-internal",
+      ["value-builtin", "value-external"],
+      "value-internal",
+      ["type-parent", "type-sibling", "type-index"],
+      ["value-parent", "value-sibling", "value-index"],
+      "unknown"
+    ]
+  },
+  "sortPackageJson": true,
+  "sortTailwindcss": true,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "useTabs": false
+}
