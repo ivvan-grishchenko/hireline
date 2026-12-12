@@ -11,7 +11,8 @@
     "dev": "tsdown --watch",
     "build": "tsdown",
     "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hireline/contracts": "workspace:*"
