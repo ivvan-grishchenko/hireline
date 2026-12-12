@@ -28,7 +28,7 @@ export const DbConfig = registerAs<DbConfigType>(CONFIG_TOKENS.DB, () => {
     name: process.env['DB_NAME'],
     password: process.env['DB_PASSWORD'],
     port: process.env['DB_PORT'],
-    url: process.env['DB_URL'],
+    url: process.env['DATABASE_URL'],
     user: process.env['DB_USER'],
   };
 
