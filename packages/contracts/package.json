@@ -23,7 +23,8 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hireline/database": "workspace:*",

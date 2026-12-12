@@ -2,7 +2,7 @@
   "$schema": "../../node_modules/oxfmt/configuration_schema.json",
   "semi": true,
   "singleQuote": true,
-  "ignorePatterns": ["node_modules/**", "dist/**", ".turbo/**"],
+  "ignorePatterns": ["node_modules/**", "dist/**", ".turbo/**", "src/routeTree.gen.ts"],
   "sortImports": {
     "groups": [
       "type-import",

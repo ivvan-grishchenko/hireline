@@ -4,7 +4,7 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["node_modules/**", "dist/**", ".turbo/**"],
+  "ignorePatterns": ["node_modules/**", "dist/**", ".turbo/**", "src/routeTree.gen.ts"],
   "plugins": [
     "eslint",
     "typescript",
@@ -17,6 +17,9 @@
     "react",
     "react-perf"
   ],
+  "options": {
+    "maxWarnings": 100
+  },
   "rules": {
     "import/extensions": [
       "error",

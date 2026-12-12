@@ -22,6 +22,9 @@
     "lint": {
       "dependsOn": ["^build"]
     },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
     "lint:fix": {
       "dependsOn": ["^build"]
     },
