@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 
 import { Field, FieldDescription, FieldError, FieldLabel } from '@components/ui/field';
 import { Input } from '@components/ui/input';
 import { useFieldContext } from '@hooks/use-app-form';
+import { useCallback } from 'react';
 
 type TextFieldProps = {
   autoComplete?: string;
@@ -43,6 +44,11 @@ const TextField = ({
 
   const accessibleLabel = typeof label === 'string' ? label : undefined;
 
+  const handleOnChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => field.handleChange(event.target.value),
+    [field],
+  );
+
   return (
     <Field data-invalid={isInvalid}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -56,7 +62,7 @@ const TextField = ({
         id={id}
         name={field.name}
         onBlur={field.handleBlur}
-        onChange={(event) => field.handleChange(event.target.value)}
+        onChange={handleOnChange}
         placeholder={placeholder}
         type={type}
         value={field.state.value}

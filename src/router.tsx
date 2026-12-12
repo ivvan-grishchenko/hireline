@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { ApiError } from '@lib/request';
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
@@ -16,6 +18,13 @@ const handleAuthError = (error: unknown) => {
 
   window.location.assign('/login');
 };
+
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    authLeftSlot?: () => ReactNode;
+    authRightSlot?: () => ReactNode;
+  }
+}
 
 export const getRouter = () => {
   const queryClient = new QueryClient({

@@ -1,4 +1,5 @@
 import type { TextFieldProps } from '@components/form/text-field';
+import type { ChangeEvent } from 'react';
 
 import { normalizeErrors } from '@components/form/text-field';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@components/ui/field';
@@ -34,6 +35,10 @@ export const PasswordField = ({
   const accessibleLabel = typeof label === 'string' ? label : undefined;
 
   const toggleVisibility = useCallback(() => setVisible((current) => !current), []);
+  const handleOnChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => field.handleChange(event.target.value),
+    [field],
+  );
 
   return (
     <Field data-invalid={isInvalid}>
@@ -49,7 +54,7 @@ export const PasswordField = ({
           id={id}
           name={field.name}
           onBlur={field.handleBlur}
-          onChange={(event) => field.handleChange(event.target.value)}
+          onChange={handleOnChange}
           placeholder={placeholder}
           type={visible ? 'text' : 'password'}
           value={field.state.value}

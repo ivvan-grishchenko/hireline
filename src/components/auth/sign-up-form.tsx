@@ -95,7 +95,7 @@ const SignUpForm = () => {
     onSubmit: async ({ value }) => {
       try {
         // `name` isn't sent: the sign-up endpoint only takes email and password
-        await signUp.mutateAsync({ email: value.email, password: value.password });
+        await signUp.mutateAsync(value);
       } catch {
         // Nothing to do: the error is kept in `signUp.error` and rendered below.
         // Catching also keeps TanStack Form from treating the submit as crashed.
