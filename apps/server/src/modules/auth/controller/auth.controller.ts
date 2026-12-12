@@ -158,7 +158,7 @@ export class AuthController {
     422: 'The request body failed validation',
   })
   async signUp(@Body({ schema: signUpSchema }) body: SignUpDto) {
-    const user = await this.credentialsService.register(body.email, body.password);
+    const user = await this.credentialsService.register(body);
 
     await this.signInService.signIn(user.id, { method: 'password' });
 

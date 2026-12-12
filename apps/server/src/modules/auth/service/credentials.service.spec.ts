@@ -1,3 +1,4 @@
+import type { SignUpDto } from '@hireline/contracts/auth';
 import type { User } from '@hireline/contracts/user';
 import type { IUserRepository } from '@module/user/interface';
 import type { Mocked } from '@suites/unit';
@@ -28,24 +29,26 @@ describe('credentialsService', () => {
   });
 
   describe('register', () => {
-    let email: string;
-    let password: string;
+    let body: SignUpDto;
 
     beforeEach(() => {
-      email = faker.internet.email();
-      password = faker.internet.password();
+      body = {
+        email: faker.internet.email(),
+        name: faker.person.fullName(),
+        password: faker.internet.password(),
+      };
     });
 
     it('should fail when repository fails', async () => {
       userRepository.findFirst.mockRejectedValue('find error');
 
-      await expect(unit.register(email, password)).rejects.toThrow('find error');
+      await expect(unit.register(body)).rejects.toThrow('find error');
     });
 
     it('should fail when repository finds a user', async () => {
       userRepository.findFirst.mockResolvedValue({} as User);
 
-      await expect(unit.register(email, password)).rejects.toThrow(ConflictException);
+      await expect(unit.register(body)).rejects.toThrow(ConflictException);
     });
 
     describe('no user found', () => {
@@ -56,14 +59,14 @@ describe('credentialsService', () => {
       it('should fail hasher fails', async () => {
         passwordHasher.hash.mockRejectedValue('hash error');
 
-        await expect(unit.register(email, password)).rejects.toThrow('hash error');
+        await expect(unit.register(body)).rejects.toThrow('hash error');
       });
 
       it('should fail when repository creation fails', async () => {
         passwordHasher.hash.mockResolvedValue('hash');
         userRepository.create.mockRejectedValue('create error');
 
-        await expect(unit.register(email, password)).rejects.toThrow('create error');
+        await expect(unit.register(body)).rejects.toThrow('create error');
       });
 
       it('should return created user', async () => {
@@ -73,12 +76,16 @@ describe('credentialsService', () => {
         passwordHasher.hash.mockResolvedValue(hash);
         userRepository.create.mockResolvedValue(user);
 
-        const result = await unit.register(email, password);
+        const result = await unit.register(body);
 
         expect(result).toEqual(user);
-        expect(userRepository.findFirst).toHaveBeenCalledWith({ where: { email } });
-        expect(passwordHasher.hash).toHaveBeenCalledWith(password);
-        expect(userRepository.create).toHaveBeenCalledWith({ email, passwordHash: hash });
+        expect(userRepository.findFirst).toHaveBeenCalledWith({ where: { email: body.email } });
+        expect(passwordHasher.hash).toHaveBeenCalledWith(body.password);
+        expect(userRepository.create).toHaveBeenCalledWith({
+          email: body.email,
+          name: body.name,
+          passwordHash: hash,
+        });
       });
     });
   });
