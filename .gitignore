@@ -1,16 +1,32 @@
-.idea
-.turbo
+# Dependencies (any package)
+node_modules/
+
+# Build and generated output (any package)
+dist/
+.turbo/
+.tanstack/
+.output/
+.vite/
+*.tsbuildinfo
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# Logs and runtime files
+*.log
+*.pid
+pids/
+
+# Machine-local and editor files
+.idea/
+.vscode/
+.DS_Store
+*.local
+.temp/
+.tmp/
 
 # dotenv environment variable files
 .env
 .env.*
 !.env.example
-# Project exclude paths
-/node_modules
-/packages/contracts/dist/
-/packages/contracts/node_modules/
-/packages/database/dist/
-/packages/database/node_modules/
-/packages/generators/dist
-/packages/generators/node_modules
-/apps/web/.tanstack/
