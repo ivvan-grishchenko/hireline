@@ -1,0 +1,16 @@
+export const AUTH_INJECT = {
+  CREDENTIALS_SERVICE: 'AuthCredentialsService',
+  EMAIL_TOKEN_AUTH_STORE: 'AuthEmailTokenAuthStore',
+  EMAIL_VERIFICATION_MAILER: 'AuthEmailVerificationMailer',
+  JWT_AUTH_PROVIDER: 'AuthJwtAuthProvider',
+  MAGIC_LINK_AUTH_STORE: 'AuthMagicLinkAuthStore',
+  MAGIC_LINK_MAILER: 'AuthMagicLinkMailer',
+  MFA_AUTH_STORE: 'AuthMfaAuthStore',
+  OIDC_AUTH_PROVIDER: 'AuthOidcAuthProvider',
+  OIDC_AUTH_STORE: 'AuthOidcAuthStore',
+  PASSWORD_RESET_MAILER: 'AuthPasswordResetMailer',
+  REFRESH_TOKEN_AUTH_STORE: 'AuthRefreshTokenAuthStore',
+  SESSION_AUTH_PROVIDER: 'AuthSessionAuthProvider',
+  SESSION_AUTH_STORE: 'AuthSessionAuthStore',
+  STORE_SERVICE: 'AuthStoreService',
+} as const;
