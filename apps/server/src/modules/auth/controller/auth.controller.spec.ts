@@ -114,7 +114,7 @@ describe('AuthController', () => {
       await expect(unit.signOut()).rejects.toThrow(UnauthorizedException);
     });
 
-    it('should successfully sign out on service sucess', async () => {
+    it('should successfully sign out on service success', async () => {
       signInService.signOut.mockResolvedValue(true);
 
       await expect(unit.signOut()).resolves.not.toThrow();
@@ -162,11 +162,11 @@ describe('AuthController', () => {
         credentialsService.register.mockResolvedValue(user);
       });
 
-      it('should fail when sign in fails', async () => {
+      it('should fail when sign up fails', async () => {
         signInService.signIn.mockRejectedValue('sign in error');
 
         await expect(unit.signUp(body)).rejects.toThrow('sign in error');
-        expect(credentialsService.register).toHaveBeenCalledWith(body.email, body.password);
+        expect(credentialsService.register).toHaveBeenCalledWith(body);
       });
 
       describe('user successfully signed in', () => {

@@ -4,7 +4,7 @@ import type { SubmitEvent } from 'react';
 import { describeAuthError } from '@feature/auth/auth.errors';
 import { signInFormOpts, signInMutation } from '@feature/auth/auth.options';
 import { useAppForm, withForm } from '@hooks/use-app-form';
-import { useHydrated } from '@tanstack/react-router';
+import { Link, useHydrated } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
 type FieldProps = AuthFormState & {
@@ -20,9 +20,9 @@ const defaultProps: FieldProps = {
 const passwordLabel = (
   <span className="flex w-full items-center justify-between">
     Password
-    <a className="text-primary text-sm font-normal" href="/reset-password">
+    <Link className="text-primary text-sm font-normal" to="/forgot-password">
       Forgot password?
-    </a>
+    </Link>
   </span>
 );
 
@@ -72,12 +72,6 @@ const SignInFields = withForm({
               )}
             </form.AppField>
 
-            <form.AppField name="remember">
-              {(field) => (
-                <field.CheckboxField disabled={disabled} id="remember" label="Keep me signed in" />
-              )}
-            </form.AppField>
-
             <form.SubmitButton disabled={disabled}>Sign in</form.SubmitButton>
           </div>
         </form>
@@ -94,7 +88,6 @@ const SignInForm = () => {
     ...signInFormOpts,
     onSubmit: async ({ value }) => {
       try {
-        // `remember` isn't sent: the sign-in endpoint only takes email and password
         await signIn.mutateAsync({ email: value.email, password: value.password });
       } catch {
         // Nothing to do: the error is kept in `signIn.error` and rendered below.

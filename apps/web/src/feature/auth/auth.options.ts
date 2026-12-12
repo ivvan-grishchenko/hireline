@@ -7,28 +7,33 @@ import { api } from '@lib/request';
 import { formOptions } from '@tanstack/react-form-start';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
-import { z } from 'zod';
 
 const signInFormOpts = formOptions({
   defaultValues: {
     email: '',
     password: '',
-    remember: false,
   },
   validators: {
-    onChange: signInSchema.extend({ remember: z.boolean() }),
+    onChange: signInSchema,
   },
 });
 
 const signUpFormOpts = formOptions({
   defaultValues: {
     email: '',
-    name: '',
+    name: undefined,
     password: '',
-  },
+  } satisfies SignUpDto as SignUpDto,
   validators: {
-    onChange: signUpSchema.extend({ name: z.string() }),
+    onChange: signUpSchema,
   },
+});
+
+const forgotPasswordOpts = formOptions({
+  defaultValues: {
+    email: '',
+  },
+  validators: { onChange: signInSchema.pick({ email: true }) },
 });
 
 const signInMutation = () => {
@@ -67,4 +72,23 @@ const signUpMutation = () => {
   });
 };
 
-export { signInFormOpts, signUpFormOpts, signInMutation, signUpMutation };
+const forgotPasswordMutation = () => {
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: (body: { email: string }) => api.post<void>(endpoints.auth.forgotPassword, body),
+    onSuccess: async () => {
+      // TODO: navigate to a proper route
+      await router.navigate({ to: '/' });
+    },
+  });
+};
+
+export {
+  signInFormOpts,
+  signUpFormOpts,
+  forgotPasswordOpts,
+  signInMutation,
+  signUpMutation,
+  forgotPasswordMutation,
+};
