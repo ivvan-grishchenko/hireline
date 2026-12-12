@@ -34,9 +34,9 @@ services:
     image: grafana/grafana:13.0.2
     volumes:
       - ./infra/grafana/definitions:/var/lib/grafana/dashboards
-      - ./infra/provisioning:/etc/grafana/provisioning
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning
     ports:
-      - 3000:3000
+      - 3002:3000 # host 3002: server defaults to APP_PORT 3000 and web dev server to 3001
     environment:
       - GF_FEATURE_TOGGLES_ENABLE=flameGraph traceqlSearch correlations traceQLStreaming metricsSummary traceqlEditor traceToMetrics traceToProfiles datatrails
       - GF_INSTALL_PLUGINS=grafana-lokiexplore-app,grafana-exploretraces-app
@@ -77,4 +77,3 @@ services:
 
 volumes:
   hireline-data:
-  grafana:
