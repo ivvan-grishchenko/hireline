@@ -48,6 +48,15 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@utility bg-rad-grad {
+  background-image: radial-gradient(
+    circle at 100% 0% in oklab,
+    var(--background) 0%,
+    color-mix(in oklab, var(--background) 50%, black) 45%,
+    color-mix(in oklab, var(--primary) 36%, black) 100%
+  );
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
