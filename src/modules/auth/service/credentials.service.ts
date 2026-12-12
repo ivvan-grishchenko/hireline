@@ -1,3 +1,4 @@
+import type { SignUpDto } from '@hireline/contracts/auth';
 import type { User } from '@hireline/contracts/user';
 import type { IUserRepository } from '@module/user/interface';
 
@@ -18,13 +19,14 @@ export class CredentialsService implements ICredentialsService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async register(email: string, password: string): Promise<User> {
+  async register(body: SignUpDto): Promise<User> {
+    const { email, password, ...rest } = body;
     const existingUser = await this.usersRepository.findFirst({ where: { email } });
 
     if (existingUser) throw new ConflictException('Account already exists');
 
     const passwordHash = await this.passwordHasher.hash(password);
-    return this.usersRepository.create({ email, passwordHash });
+    return this.usersRepository.create({ ...rest, email, passwordHash });
   }
 
   async verify(email: string, password: string): Promise<User | null> {
