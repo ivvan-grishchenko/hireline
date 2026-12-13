@@ -13,6 +13,7 @@ export const SubmitButton = ({ children, disabled }: SubmitButtonProps) => {
   const form = useFormContext();
 
   return (
+    // oxlint-disable-next-line react-perf/jsx-no-new-function-as-prop
     <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
       {([canSubmit, isSubmitting]) => (
         <Button

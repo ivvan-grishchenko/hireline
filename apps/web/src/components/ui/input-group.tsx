@@ -1,10 +1,11 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, MouseEvent } from 'react';
 
 import { Button } from '@components/ui/button';
 import { Input } from '@components/ui/input';
 import { Textarea } from '@components/ui/textarea';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { cn } from 'cn';
+import { useCallback } from 'react';
 
 const InputGroup = ({ className, ...props }: ComponentProps<'div'>) => {
   return (
@@ -44,18 +45,19 @@ const InputGroupAddon = ({
   align = 'inline-start',
   ...props
 }: ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) => {
+  const handleOnClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('button')) return;
+
+    event.currentTarget.parentElement?.querySelector('input')?.focus();
+  }, []);
+
   return (
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest('button')) {
-          return;
-        }
-        e.currentTarget.parentElement?.querySelector('input')?.focus();
-      }}
+      onClick={handleOnClick}
       {...props}
     />
   );

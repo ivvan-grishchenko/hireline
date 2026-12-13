@@ -39,7 +39,9 @@ const otelSdk = new NodeSDK({
 process.on('SIGTERM', () => {
   otelSdk
     .shutdown()
+    // oxlint-disable-next-line no-console
     .then(() => console.log('SDK shut down successfully'))
+    // oxlint-disable-next-line no-console
     .catch((err) => console.error('Error shutting down SDK', err))
     .finally(() => process.exit(0));
 });
