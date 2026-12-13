@@ -15,5 +15,5 @@ export default defineConfig({
   },
   dialect: 'postgresql',
   out: './drizzle',
-  schema: './src/schema',
+  schema: './src/schema/*.schema.ts',
 });

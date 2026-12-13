@@ -18,12 +18,13 @@ const signInFormOpts = formOptions({
   },
 });
 
+const signUpFormDefaultValues: SignUpDto = {
+  email: '',
+  name: undefined,
+  password: '',
+};
 const signUpFormOpts = formOptions({
-  defaultValues: {
-    email: '',
-    name: undefined,
-    password: '',
-  } satisfies SignUpDto as SignUpDto,
+  defaultValues: signUpFormDefaultValues,
   validators: {
     onChange: signUpSchema,
   },

@@ -17,9 +17,6 @@
     "react",
     "react-perf"
   ],
-  "options": {
-    "maxWarnings": 100
-  },
   "rules": {
     "import/extensions": [
       "error",
