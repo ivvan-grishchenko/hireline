@@ -10,11 +10,11 @@ const users = pgTable(
   {
     createdAt: at('created_at').notNull().defaultNow(),
     email: text('email').notNull().unique(),
-    emailVerified: boolean('email_verified').default(false),
+    emailVerified: boolean('email_verified').notNull().default(false),
     id: id(),
     name: text('name'),
     passwordHash: text('password_hash'),
-    roles: rolesEnum().default('user'),
+    roles: rolesEnum().notNull().default('user'),
     updatedAt: at('updated_at')
       .defaultNow()
       .notNull()

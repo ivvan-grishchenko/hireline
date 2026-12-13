@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d4579f74-5034-453d-8d65-a17b66b96a21",
+  "prevIds": ["80a8e126-4ebe-4792-aa3d-d2e46f5beece"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "users", "email_verified"],
+      "writes": ["s|colprop|public.users.email_verified.notNull"],
+      "reads": ["n|tbl|public.users", "n|sch|public", "n|col|public.users.email_verified"],
+      "sqlHash": "485629a7cb11598f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "users", "roles"],
+      "writes": ["s|colprop|public.users.roles.notNull"],
+      "reads": ["n|tbl|public.users", "n|sch|public", "n|col|public.users.roles"],
+      "sqlHash": "bb7891ad6961fe44"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"email_verified\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"roles\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}
