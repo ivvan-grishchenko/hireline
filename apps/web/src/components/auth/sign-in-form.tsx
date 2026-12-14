@@ -20,7 +20,8 @@ const defaultProps: FieldProps = {
 const passwordLabel = (
   <span className="flex w-full items-center justify-between">
     Password
-    <Link className="text-primary text-sm font-normal" to="/forgot-password">
+    {/* TODO: real link to forgot password page */}
+    <Link className="text-primary text-sm font-normal" to="/verify-email">
       Forgot password?
     </Link>
   </span>
