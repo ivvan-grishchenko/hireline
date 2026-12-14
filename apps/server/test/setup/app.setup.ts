@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { TestingModuleBuilder } from '@nestjs/testing';
 
 import { DbConfig } from '@config/db.config';
@@ -6,6 +7,7 @@ import { Test } from '@nestjs/testing';
 import { inject } from 'vitest';
 
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/configure-app';
 
 type ConfigureModule = (builder: TestingModuleBuilder) => TestingModuleBuilder;
 
@@ -19,7 +21,8 @@ export const createTestApp = async (configure?: ConfigureModule): Promise<INestA
   if (configure) builder = configure(builder);
 
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  configureApp(app, { logger: false, shutdownHooks: false });
   await app.init();
 
   return app;

@@ -1,0 +1,36 @@
+name: Apply database migrations
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "packages/database/drizzle/**"
+      - "packages/database/drizzle.config.ts"
+      - "packages/database/package.json"
+      - ".github/workflows/migrate.yml"
+  workflow_dispatch: {} # manual runs
+
+permissions:
+  contents: read
+
+concurrency: # never run two migrations at once, never cancel mid-run
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: ${{ github.base_ref }} # scoped secret + optional protection rules
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # picks up pnpm@12.29.0 from packageManager
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter @hireline/database
+      - name: Require DATABASE_URL
+        run: test -n "$DATABASE_URL" || { echo "::error::DATABASE_URL secret is not set"; exit 1; }
+      - run: pnpm --filter @hireline/database db:check # validate migration history first
+      - run: pnpm --filter @hireline/database db:migrate
