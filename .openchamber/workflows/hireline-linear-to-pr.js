@@ -1,7 +1,7 @@
 export const meta = {
   name: "hireline-linear-to-pr",
   description:
-    "When a Linear Hireline issue is created with the ready-for-agent label, triage it, implement it in its own git worktree branched from master, verify it there, commit with Conventional Commits, and open a GitHub PR. Each run gets a private worktree in .worktrees/<issue>, so several issues can be implemented in parallel without ever switching branches in the main checkout.",
+    "When a Linear Hireline issue is created with the ready-for-agent label, triage it, implement it in its own git worktree branched from master, verify it there, commit with Conventional Commits, open a GitHub PR, and move the Linear issue to In Review. Each run gets a private worktree in .worktrees/<issue>, so several issues can be implemented in parallel without ever switching branches in the main checkout.",
   phases: ["Triage", "Implement", "Verify", "Open PR"],
   // Worktree isolation (see projectFacts) makes parallel runs safe, so triggered runs may overlap.
   concurrency: 3,
@@ -13,7 +13,7 @@ export const meta = {
         "Manual runs only: Linear issue identifier or URL to implement. Leave empty for Linear webhook-triggered runs, which take the issue from the trigger.",
     },
   },
-  triggers: [{ webhook: "linear", events: ["Issue.created"] }],
+  triggers: [{ webhook: "linear", events: ["Issue.create"] }],
 };
 
 const trigger = args.trigger ?? null;
@@ -293,7 +293,7 @@ const pr = await agent(
     "3. Check for a PR template (.github/pull_request_template.md or .github/PULL_REQUEST_TEMPLATE/) and follow it if present. Create the PR against base master with gh (or the GitHub tools): title in Conventional Commits style matching the commits and at most 72 characters, e.g. feat(server): add password reset endpoint. Body sections: Summary; Linear issue (" +
     triage.issueIdentifier +
     " plus its URL from Linear - link the issue as docs/agents/issue-tracker.md requires); Acceptance criteria checklist (checked only where truly met); Commits; Checks run with real results from the reports above; Risks and notes (ADR conflicts, pre-existing failures, manual checks still needed).\n" +
-    "4. Comment on the Linear issue with the PR URL and a one-line summary. Leave the issue In Progress (not Done - the PR is not merged) and leave its labels unchanged.\n" +
+    '4. ONLY after the PR is really created (you have its real URL): comment on the Linear issue with the PR URL and a one-line summary, then move the issue into In Review: list the statuses for its team first and pick the exact "In Review" status if it exists, otherwise the closest equivalent (e.g. Code Review / In Review); if no such status exists, leave the issue In Progress and say so in summary. Re-fetch the issue afterwards to confirm the new state, return it as linearState and set movedToInReview=true only if it now reads In Review (or that closest equivalent). Do not move it to Done - the PR is not merged - and leave its labels unchanged. A PR that exists but whose issue could not be moved still counts as created:true, with the reason named in summary/blockedReason.\n' +
     "5. Leave the worktree in place whether the PR opens or not - follow-up fixes and human review continue there; removing it (git worktree remove) is a human decision after merge. Always return worktreePath as its absolute path.\n" +
     "6. If pushing or PR creation fails (auth, network), return created:false with the exact error, the branch, its worktreePath and its commit messages/SHAs, and the manual command that would finish the job. Never claim a PR exists unless you have its real URL as prUrl.",
   {
@@ -305,12 +305,14 @@ const pr = await agent(
       properties: {
         created: { type: "boolean" },
         prUrl: { type: "string" },
+        movedToInReview: { type: "boolean" },
+        linearState: { type: "string" },
         branch: { type: "string" },
         worktreePath: { type: "string" },
         summary: { type: "string" },
         blockedReason: { type: "string" },
       },
-      required: ["created", "prUrl", "worktreePath", "summary"],
+      required: ["created", "prUrl", "movedToInReview", "linearState", "worktreePath", "summary"],
     },
   },
 );
@@ -336,6 +338,8 @@ return {
   branch: pr.branch || impl.branch || "",
   worktreePath: pr.worktreePath || impl.worktreePath || "",
   prUrl: pr.prUrl,
+  movedToInReview: pr.movedToInReview ?? false,
+  linearState: pr.linearState ?? "",
   commits: impl.commitMessages ?? [],
   verifySummary: verify?.summary ?? "",
 };
