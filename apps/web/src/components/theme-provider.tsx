@@ -16,9 +16,32 @@ type ThemeProviderState = {
   setTheme: (theme: Theme) => void;
 };
 
+// JSON.stringify does not escape `<`, so a value containing `</script>`
+// could break out of the inline script element. Escape the characters
+// that could terminate the script (or a JS string literal) before
+// interpolating the JSON-encoded value into the generated script.
+const inlineScriptCharMap: Record<string, string> = {
+  '\0': '\\0',
+  '\b': '\\b',
+  '\t': '\\t',
+  '\n': '\\n',
+  '\f': '\\f',
+  '\r': '\\r',
+  '<': '\\u003C',
+  '>': '\\u003E',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+const escapeForInlineScript = (value: string) =>
+  JSON.stringify(value).replace(
+    /[<>\b\f\n\r\t\0\u2028\u2029]/g,
+    (char) => inlineScriptCharMap[char],
+  );
+
 const getThemeScript = (storageKey: string, defaultTheme: Theme) => {
-  const key = JSON.stringify(storageKey);
-  const fallback = JSON.stringify(defaultTheme);
+  const key = escapeForInlineScript(storageKey);
+  const fallback = escapeForInlineScript(defaultTheme);
 
   return `(function(){try{var t=localStorage.getItem(${key});if(t!=='light'&&t!=='dark'&&t!=='system'){t=${fallback}}var d=matchMedia('(prefers-color-scheme: dark)').matches;var r=t==='system'?(d?'dark':'light'):t;var e=document.documentElement;e.classList.add(r);e.style.colorScheme=r}catch(e){}})();`;
 };
