@@ -4,7 +4,13 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["node_modules/**", "dist/**", ".turbo/**", "src/routeTree.gen.ts"],
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    ".turbo/**",
+    "src/routeTree.gen.ts",
+    "server.mjs"
+  ],
   "plugins": [
     "eslint",
     "typescript",

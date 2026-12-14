@@ -127,6 +127,43 @@ pnpm --filter @hireline/server dev   # NestJS API on APP_PORT (3000)
 pnpm --filter @hireline/web dev       # web app on 3001
 ```
 
+## Production Docker images
+
+Each app has a pinned production image (Node 24.21.0 / pnpm 12.29.0, the
+versions in the root `package.json`) for the Railway deploy target. Build
+from the repository root — the monorepo context is required:
+
+```bash
+docker build -f apps/server/Dockerfile -t hireline-server .
+docker build -f apps/web/Dockerfile -t hireline-web .
+```
+
+The root `.dockerignore` keeps `node_modules`, local build outputs and
+`.env` secrets out of the build context; runtime configuration is supplied
+as environment variables (see `.env.example`).
+
+Smoke-check a built image locally:
+
+```bash
+# server: API reference responds at /docs (APP_PORT is the container port)
+docker run --rm -p 3000:3000 \
+  -e APP_PORT=3000 -e DATABASE_URL=postgresql://user:pass@host:5432/db \
+  -e DB_HOST=host -e DB_USER=user -e DB_PASSWORD=pass -e DB_NAME=db \
+  -e JWT_SECRET=... -e JWT_TTL=15m -e TOTP_ENCRYPTION_KEY=... \
+  -e MAIL_API_KEY=... -e MAIL_FROM=... \
+  -e GOOGLE_CLIENT_ID=... -e GOOGLE_CLIENT_SECRET=... \
+  hireline-server
+curl http://localhost:3000/docs
+
+# web: serves the TanStack Start page on $PORT (default 3001)
+docker run --rm -p 3001:3001 hireline-web
+curl http://localhost:3001/
+```
+
+On Railway, point each service at its Dockerfile with the repository root as
+the build context, and set `APP_PORT` on the server service to the value of
+Railway's injected `PORT` (the web service listens on `PORT` directly).
+
 ## Build, lint, typecheck, test, format
 
 Root scripts delegate to Turbo, which runs each package's script where it
