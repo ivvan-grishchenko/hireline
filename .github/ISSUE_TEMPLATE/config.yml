@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Linear — Hireline project (issue tracker)
+    url: https://linear.app/benrasha/project/hireline-112524777104/overview
+    about: Issues and specs live in Linear, project Hireline (docs/agents/issue-tracker.md). Please file planned work there.
+  - name: Security policy
+    url: https://github.com/ivvan-grishchenko/hireline/blob/master/SECURITY.md
+    about: Do not open a public issue for a vulnerability — follow SECURITY.md instead.

@@ -1,9 +1,10 @@
 {
   "name": "hireline",
   "version": "1.0.0",
+  "private": true,
   "description": "",
   "keywords": [],
-  "license": "ISC",
+  "license": "UNLICENSED",
   "author": "Grishchenko Ivan",
   "type": "module",
   "scripts": {
