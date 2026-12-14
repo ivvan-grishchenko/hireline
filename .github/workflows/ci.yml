@@ -16,12 +16,12 @@ concurrency:
 env:
   # Test-only dummy values (not secrets) for the e2e job's config validation.
   NODE_ENV: test
-  DB_HOST: ${{ vars.DB_HOST || 'localhost' }}
-  DB_PORT: ${{ vars.DB_PORT || '5432' }}
-  DB_USER: ${{ vars.DB_USER || 'hireline' }}
-  DB_NAME: ${{ vars.DB_NAME || 'hireline' }}
-  DB_PASSWORD: ${{ secrets.DB_PASSWORD || 'hireline' }}
-  DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://hireline:hireline@localhost:5432/hireline' }}
+  DB_HOST: localhost
+  DB_PORT: "5432"
+  DB_USER: hireline
+  DB_PASSWORD: hireline
+  DB_NAME: hireline
+  DATABASE_URL: postgresql://hireline:hireline@localhost:5432/hireline
   JWT_SECRET: ci-test-jwt-secret-for-e2e-only-0001
   JWT_TTL: 15m
   MAIL_API_KEY: ci-test

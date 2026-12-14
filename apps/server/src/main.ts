@@ -22,9 +22,9 @@ const bootstrap = async () => {
   const appConfig: ConfigType<typeof AppConfig> = app.get(AppConfig.KEY);
 
   const document = Openapi.setup(app);
-  app.use('/docs', apiReference({ content: document, theme: 'deepSpace' }));
 
   configureApp(app);
+  app.use('/docs', apiReference({ content: document, theme: 'deepSpace' }));
   await app.listen(appConfig.appPort);
 };
 await bootstrap();
