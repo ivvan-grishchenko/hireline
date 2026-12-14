@@ -54,7 +54,8 @@
       "cache": false
     },
     "@hireline/database#db:migrate": {
-      "cache": false
+      "cache": false,
+      "env": ["DATABASE_URL"]
     },
     "@hireline/database#db:check": {
       "cache": false

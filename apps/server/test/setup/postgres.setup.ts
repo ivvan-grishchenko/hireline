@@ -38,6 +38,8 @@ export async function setup(project: TestProject) {
   try {
     await migrate(drizzle({ client: pool }), {
       migrationsFolder: join(import.meta.dirname, '../../../../packages/database/drizzle'),
+      migrationsSchema: 'public',
+      migrationsTable: 'migrations',
     });
   } finally {
     await pool.end();

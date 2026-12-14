@@ -120,7 +120,6 @@ jobs:
     name: migration drift
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: ${{ github.base_ref }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
