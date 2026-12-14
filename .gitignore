@@ -20,7 +20,8 @@ pids/
 
 # Machine-local and editor files
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 .DS_Store
 *.local
 .temp/
