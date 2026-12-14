@@ -14,6 +14,7 @@ export default defineConfig({
     url: process.env['DATABASE_URL']!,
   },
   dialect: 'postgresql',
+  migrations: { schema: 'public', table: 'migrations' },
   out: './drizzle',
   schema: './src/schema/*.schema.ts',
 });

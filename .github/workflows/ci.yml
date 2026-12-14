@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+
+# Least privilege: these jobs only read the repository.
+permissions:
+  contents: read
+
+# Cancel superseded runs for the same PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Test-only dummy values (not secrets) for the e2e job's config validation.
+  NODE_ENV: test
+  DB_HOST: localhost
+  DB_PORT: "5432"
+  DB_USER: hireline
+  DB_PASSWORD: hireline
+  DB_NAME: hireline
+  DATABASE_URL: postgresql://hireline:hireline@localhost:5432/hireline
+  JWT_SECRET: ci-test-jwt-secret-for-e2e-only-0001
+  JWT_TTL: 15m
+  MAIL_API_KEY: ci-test
+  MAIL_FROM: ci@example.com
+  GOOGLE_CLIENT_ID: ci-test
+  GOOGLE_CLIENT_SECRET: ci-test
+  TOTP_ENCRYPTION_KEY: ci-test-totp-encryption-key-32chars!!
+
+jobs:
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  unit-tests:
+    name: unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  migration-drift:
+    name: migration drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Check committed migrations
+        run: pnpm --filter @hireline/database db:check
+      - name: Regenerate migrations and fail on drift
+        shell: bash
+        run: |
+          pnpm --filter @hireline/database db:generate
+          if [ -n "$(git status --porcelain -- packages/database/drizzle)" ]; then
+            echo "::error title=Migration drift::Schema changed without a committed migration. Run 'pnpm --filter @hireline/database db:generate' and commit the result."
+            git status --short -- packages/database/drizzle
+            git diff -- packages/database/drizzle || true
+            exit 1
+          fi
+
+  e2e:
+    name: e2e tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # ubuntu-latest runners ship Docker, which the Postgres testcontainer needs.
+      - name: Verify Docker is available
+        run: docker version
+      - run: pnpm test:e2e
