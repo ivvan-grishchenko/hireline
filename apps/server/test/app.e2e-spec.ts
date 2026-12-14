@@ -22,4 +22,10 @@ describe('App (e2e)', () => {
 
     expect(response.status).toBe(404);
   });
+
+  it('answers 401 on GET /auth/me without a session', async () => {
+    const response = await request(app.getHttpServer()).get('/auth/me');
+
+    expect(response.status).toBe(401);
+  });
 });
