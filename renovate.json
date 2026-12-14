@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "schedule:weekly"],
+  "enabledManagers": ["npm", "github-actions", "docker-compose"],
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Renovate dashboard"
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 4am on monday"]
+  },
+  "ignoreTests": false,
+  "packageRules": [
+    {
+      "description": "Group all non-major npm and GitHub Actions updates into one weekly PR",
+      "matchManagers": ["npm", "github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-non-major-dependencies"
+    },
+    {
+      "description": "Automerge patch and minor updates once all status checks pass",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Require Dependency Dashboard approval for major updates and never automerge them",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Pin GitHub Actions to commit digests",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true
+    },
+    {
+      "description": "Open docker-compose image updates as individual PRs and never automerge them",
+      "matchManagers": ["docker-compose"],
+      "groupName": null,
+      "automerge": false
+    },
+    {
+      "description": "Keep the pinned Drizzle 1.0.0-rc.5 release candidate out of groups and automerge",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
