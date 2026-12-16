@@ -1,3 +1,5 @@
+import type { ICooldownService } from '@core/service/cooldown';
+import type { VerificationTokenDto } from '@hireline/contracts/auth';
 import type { Mocked } from '@suites/unit';
 
 import { faker } from '@faker-js/faker';
@@ -7,19 +9,25 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { TestBed } from '@suites/unit';
 import { beforeAll, describe, expect } from 'vitest';
 
-import type { VerificationTokenDto } from '../dto';
-
+import { AUTH_INJECT } from '../auth.enum';
 import { EmailVerificationController } from './email-verification.controller';
 
 describe('EmailVerificationController', () => {
   let unit: EmailVerificationController;
   let emailVerificationService: Mocked<EmailVerificationService>;
+  let cooldownService: Mocked<ICooldownService>;
 
   beforeAll(async () => {
     const testBed = await TestBed.solitary(EmailVerificationController).compile();
 
     unit = testBed.unit;
     emailVerificationService = testBed.unitRef.get(EmailVerificationService);
+    cooldownService = testBed.unitRef.get<ICooldownService>(
+      AUTH_INJECT.EMAIL_VERIFICATION_COOLDOWN_SERVICE,
+    );
+
+    // The auto-mocked `run` never invokes its action, so stub it to pass through like the real one.
+    cooldownService.run.mockImplementation(async (_subject, action) => action());
   });
 
   describe('verify', () => {
@@ -77,6 +85,7 @@ describe('EmailVerificationController', () => {
       emailVerificationService.send.mockResolvedValue({ expiresAt: faker.date.future() });
 
       await expect(unit.resend(user)).resolves.not.toThrow();
+      expect(emailVerificationService.send).toHaveBeenCalledWith(user);
     });
   });
 });

@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { SignUpForm } from '@components/auth/sign-up-form';
-import { Card, CardContent } from '@components/ui/card';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { ArrowDownIcon, FileDownIcon, LinkIcon, PenLineIcon, UploadIcon } from 'lucide-react';
+import { SignUpForm } from "@components/auth/sign-up-form";
+import { Card, CardContent } from "@components/ui/card";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowDownIcon, FileDownIcon, LinkIcon, PenLineIcon, UploadIcon } from "lucide-react";
 
 const LeftContent = () => (
   <>
@@ -12,7 +12,7 @@ const LeftContent = () => (
     <div className="mt-8">
       <SignUpForm />
       <p className="mt-6 text-center text-base">
-        Already have an account?{' '}
+        Already have an account?{" "}
         <Link className="text-primary" to="/sign-in">
           Sign in
         </Link>
@@ -46,19 +46,19 @@ const ResumeOption = ({
 
 const resumeOptions = [
   {
-    description: 'Build it section by section with guided prompts.',
+    description: "Build it section by section with guided prompts.",
     icon: <PenLineIcon />,
-    title: 'Start from scratch',
+    title: "Start from scratch",
   },
   {
-    description: 'Add a PDF or Word file and we parse it into editable sections.',
+    description: "Add a PDF or Word file and we parse it into editable sections.",
     icon: <UploadIcon />,
-    title: 'Upload your resume',
+    title: "Upload your resume",
   },
   {
-    description: 'Paste your profile link and we pull in your experience, education and skills.',
+    description: "Paste your profile link and we pull in your experience, education and skills.",
     icon: <LinkIcon />,
-    title: 'Import from LinkedIn',
+    title: "Import from LinkedIn",
   },
 ];
 
@@ -92,6 +92,6 @@ const RightContent = () => (
   </>
 );
 
-export const Route = createFileRoute('/_auth/sign-up')({
+export const Route = createFileRoute("/_auth/sign-up")({
   staticData: { authLeftSlot: LeftContent, authRightSlot: RightContent },
 });

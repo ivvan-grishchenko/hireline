@@ -1,3 +1,19 @@
 {
-  "name": "@hireline/oxlint-config"
+  "name": "@hireline/oxlint-config",
+  "type": "module",
+  "exports": {
+    "./base": {
+      "types": "./base.ts",
+      "default": "./base.ts"
+    }
+  },
+  "scripts": {
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@hireline/typescript-config": "workspace:*",
+    "typescript": "^7.0.2"
+  }
 }

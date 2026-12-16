@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { Button } from '@components/ui/button';
-import { Spinner } from '@components/ui/spinner';
-import { useFormContext } from '@hooks/use-app-form';
+import { Button } from "@components/ui/button";
+import { Spinner } from "@components/ui/spinner";
+import { useFormContext } from "@hooks/use-app-form";
 
 type SubmitButtonProps = {
   children: ReactNode;

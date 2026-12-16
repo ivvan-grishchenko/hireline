@@ -13,9 +13,9 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-} from 'three';
+} from "three";
 
-import type { IsometricCubesProps } from './isometric-cubes';
+import type { IsometricCubesProps } from "./isometric-cubes";
 
 const SIM_HZ = 120;
 const STEP = 1 / SIM_HZ;
@@ -77,7 +77,7 @@ const isoFragmentShader = `
 export const createIsometricScene = (
   canvas: HTMLCanvasElement,
   container: HTMLDivElement,
-  options: Required<Omit<IsometricCubesProps, 'className' | 'variant'>>,
+  options: Required<Omit<IsometricCubesProps, "className" | "variant">>,
 ) => {
   const {
     cellSize,
@@ -151,8 +151,8 @@ export const createIsometricScene = (
     const box = new BoxGeometry(1 - gap, 16, 1 - gap).translate(0, -8, 0);
     geometry = new InstancedBufferGeometry();
     geometry.index = box.index;
-    geometry.setAttribute('position', box.getAttribute('position'));
-    geometry.setAttribute('normal', box.getAttribute('normal'));
+    geometry.setAttribute("position", box.getAttribute("position"));
+    geometry.setAttribute("normal", box.getAttribute("normal"));
 
     const offsets = new Float32Array(size * size * 2);
     const half = (size - 1) / 2;
@@ -162,13 +162,13 @@ export const createIsometricScene = (
         offsets[(i * size + j) * 2 + 1] = j - half;
       }
     }
-    geometry.setAttribute('aOffset', new InstancedBufferAttribute(offsets, 2));
+    geometry.setAttribute("aOffset", new InstancedBufferAttribute(offsets, 2));
     heightAttribute = new InstancedBufferAttribute(new Float32Array(size * size), 1);
     heightAttribute.setUsage(DynamicDrawUsage);
-    geometry.setAttribute('aHeight', heightAttribute);
+    geometry.setAttribute("aHeight", heightAttribute);
     glowAttribute = new InstancedBufferAttribute(glowField, 1);
     glowAttribute.setUsage(DynamicDrawUsage);
-    geometry.setAttribute('aGlow', glowAttribute);
+    geometry.setAttribute("aGlow", glowAttribute);
     geometry.instanceCount = size * size;
 
     mesh = new Mesh(geometry, material);
@@ -356,11 +356,11 @@ export const createIsometricScene = (
 
   const observer = new ResizeObserver(resize);
   observer.observe(container);
-  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener("pointermove", onPointerMove);
 
   const dispose = () => {
     observer.disconnect();
-    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener("pointermove", onPointerMove);
     geometry?.dispose();
     material.dispose();
     renderer.dispose();

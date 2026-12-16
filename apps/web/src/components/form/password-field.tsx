@@ -1,19 +1,19 @@
-import type { TextFieldProps } from '@components/form/text-field';
-import type { ChangeEvent } from 'react';
+import type { TextFieldProps } from "@components/form/text-field";
+import type { ChangeEvent } from "react";
 
-import { normalizeErrors } from '@components/form/text-field';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@components/ui/field';
+import { normalizeErrors } from "@components/form/text-field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from '@components/ui/input-group';
-import { useFieldContext } from '@hooks/use-app-form';
-import { EyeIcon, EyeOffIcon } from 'lucide-react';
-import { useCallback, useState } from 'react';
+} from "@components/ui/input-group";
+import { useFieldContext } from "@hooks/use-app-form";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { useCallback, useState } from "react";
 
-type PasswordFieldProps = Omit<TextFieldProps, 'type'>;
+type PasswordFieldProps = Omit<TextFieldProps, "type">;
 
 export const PasswordField = ({
   autoComplete,
@@ -32,7 +32,7 @@ export const PasswordField = ({
   const errors = normalizeErrors(field.state.meta.errors);
   if (error) errors.push({ message: error });
 
-  const accessibleLabel = typeof label === 'string' ? label : undefined;
+  const accessibleLabel = typeof label === "string" ? label : undefined;
 
   const toggleVisibility = useCallback(() => setVisible((current) => !current), []);
   const handleOnChange = useCallback(
@@ -47,7 +47,7 @@ export const PasswordField = ({
         <InputGroupInput
           aria-describedby={hint ? `${id}-description` : undefined}
           aria-invalid={isInvalid}
-          aria-label={accessibleLabel ?? 'Password'}
+          aria-label={accessibleLabel ?? "Password"}
           autoComplete={autoComplete}
           className="h-full"
           disabled={disabled}
@@ -56,12 +56,12 @@ export const PasswordField = ({
           onBlur={field.handleBlur}
           onChange={handleOnChange}
           placeholder={placeholder}
-          type={visible ? 'text' : 'password'}
+          type={visible ? "text" : "password"}
           value={field.state.value}
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
-            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-label={visible ? "Hide password" : "Show password"}
             disabled={disabled}
             onClick={toggleVisibility}
             size="icon-xs"

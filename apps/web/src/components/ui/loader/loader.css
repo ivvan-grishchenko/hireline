@@ -58,14 +58,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot='lattice-run'] {
+  [data-slot="lattice-run"] {
     --ll-peak: 0.7;
   }
-  [data-slot='lattice-run'] > span {
+  [data-slot="lattice-run"] > span {
     animation-delay: 0ms !important;
     animation-duration: 1400ms !important;
   }
-  [data-slot='lattice-loader'] * {
+  [data-slot="lattice-loader"] * {
     transition-property: opacity, color !important;
     filter: none !important;
     scale: none !important;

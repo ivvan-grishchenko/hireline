@@ -1,9 +1,9 @@
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ChangeEvent, ReactNode } from "react";
 
-import { Field, FieldDescription, FieldError, FieldLabel } from '@components/ui/field';
-import { Input } from '@components/ui/input';
-import { useFieldContext } from '@hooks/use-app-form';
-import { useCallback } from 'react';
+import { Field, FieldDescription, FieldError, FieldLabel } from "@components/ui/field";
+import { Input } from "@components/ui/input";
+import { useFieldContext } from "@hooks/use-app-form";
+import { useCallback } from "react";
 
 type TextFieldProps = {
   autoComplete?: string;
@@ -13,13 +13,13 @@ type TextFieldProps = {
   id: string;
   label: ReactNode;
   placeholder?: string;
-  type?: 'email' | 'text';
+  type?: "email" | "text";
 };
 
 const normalizeErrors = (errors: unknown[]) =>
   errors.map((error) => {
-    if (typeof error === 'string') return { message: error };
-    if (error && typeof error === 'object' && 'message' in error) {
+    if (typeof error === "string") return { message: error };
+    if (error && typeof error === "object" && "message" in error) {
       return { message: String(error.message) };
     }
     return undefined;
@@ -33,7 +33,7 @@ const TextField = ({
   id,
   label,
   placeholder,
-  type = 'text',
+  type = "text",
 }: TextFieldProps) => {
   const field = useFieldContext<string>();
 
@@ -42,7 +42,7 @@ const TextField = ({
   const errors = normalizeErrors(field.state.meta.errors);
   if (error) errors.push({ message: error });
 
-  const accessibleLabel = typeof label === 'string' ? label : undefined;
+  const accessibleLabel = typeof label === "string" ? label : undefined;
 
   const handleOnChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => field.handleChange(event.target.value),

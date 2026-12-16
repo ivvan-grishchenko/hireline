@@ -1,10 +1,10 @@
-import type { AuthFormState } from '@feature/auth/auth.errors';
+import type { AuthFormState } from "@feature/auth/auth.errors";
 
-import { describeAuthError } from '@feature/auth/auth.errors';
-import { forgotPasswordMutation, forgotPasswordOpts } from '@feature/auth/auth.options';
-import { useAppForm, withForm } from '@hooks/use-app-form';
-import { useHydrated } from '@tanstack/react-router';
-import { type SubmitEvent, useCallback } from 'react';
+import { describeAuthError } from "@feature/auth/auth.errors";
+import { forgotPasswordMutation, forgotPasswordOpts } from "@feature/auth/auth.options";
+import { useAppForm, withForm } from "@hooks/use-app-form";
+import { useHydrated } from "@tanstack/react-router";
+import { type SubmitEvent, useCallback } from "react";
 
 type FieldProps = AuthFormState & {
   disabled: boolean;
@@ -40,7 +40,7 @@ const ForgotPasswordFields = withForm({
                 <field.TextField
                   autoComplete="username"
                   disabled={disabled}
-                  error={fieldErrors['email']}
+                  error={fieldErrors["email"]}
                   id="email"
                   label="Email"
                   placeholder="you@example.com"

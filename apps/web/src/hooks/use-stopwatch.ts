@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from "react";
 
 const format = (ds: number, sec: string, min: string) => {
   const s = `${((ds % 600) / 10).toFixed(1)}${sec}`;
@@ -13,7 +13,7 @@ export const useStopwatch = (running: boolean, elapsed?: number) => {
   useLayoutEffect(() => {
     const paint = (ds: number) => {
       deciseconds.current = ds;
-      if (ref.current) ref.current.textContent = format(ds, 's', 'm');
+      if (ref.current) ref.current.textContent = format(ds, "s", "m");
     };
 
     if (elapsed != null) return paint(Math.round(elapsed * 10));
@@ -33,7 +33,7 @@ export const useStopwatch = (running: boolean, elapsed?: number) => {
     };
   }, [running, elapsed]);
 
-  const spoken = () => format(deciseconds.current, ' seconds', ' minutes');
+  const spoken = () => format(deciseconds.current, " seconds", " minutes");
 
   return { ref, spoken };
 };

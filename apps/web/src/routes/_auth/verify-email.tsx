@@ -1,8 +1,8 @@
-import { VerifyEmail } from '@components/auth/verify-email';
-import { Card, CardContent, CardHeader } from '@components/ui/card';
-import { createFileRoute } from '@tanstack/react-router';
-import { CircleCheckIcon } from 'lucide-react';
-import { z } from 'zod';
+import { VerifyEmail } from "@components/auth/verify-email";
+import { Card, CardContent, CardHeader } from "@components/ui/card";
+import { createFileRoute } from "@tanstack/react-router";
+import { CircleCheckIcon } from "lucide-react";
+import { z } from "zod";
 
 const searchSchema = z.object({
   token: z.string().optional(),
@@ -10,16 +10,16 @@ const searchSchema = z.object({
 
 const rightContent: { title: string; description: string }[] = [
   {
-    description: 'Only someone with access to this inbox can finish signing up',
-    title: 'Your account is protected',
+    description: "Only someone with access to this inbox can finish signing up",
+    title: "Your account is protected",
   },
   {
-    description: 'Everything Hireline offers opens up once the address is confirmed',
-    title: 'Templates and PDF export unlock',
+    description: "Everything Hireline offers opens up once the address is confirmed",
+    title: "Templates and PDF export unlock",
   },
   {
-    description: 'Password resets and sign-in links go to this address',
-    title: 'Recover your account by email',
+    description: "Password resets and sign-in links go to this address",
+    title: "Recover your account by email",
   },
 ];
 
@@ -50,7 +50,7 @@ const RightContent = () => (
   </>
 );
 
-export const Route = createFileRoute('/_auth/verify-email')({
+export const Route = createFileRoute("/_auth/verify-email")({
   component: VerifyEmail,
   staticData: { authRightSlot: RightContent },
   validateSearch: searchSchema,

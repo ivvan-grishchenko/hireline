@@ -1,4 +1,4 @@
-import { ApiError } from '@lib/request';
+import { ApiError } from "@lib/request";
 
 type AuthFormState = {
   fieldErrors: Record<string, string>;
@@ -31,7 +31,7 @@ const describeAuthError = (
   if (mfaRequired) {
     return {
       fieldErrors: noFieldErrors,
-      message: 'A second factor is required. That screen is coming soon.',
+      message: "A second factor is required. That screen is coming soon.",
     };
   }
 
@@ -53,7 +53,7 @@ const describeAuthError = (
       case 422:
         return {
           fieldErrors: error.fieldErrors(),
-          message: 'Please check the highlighted fields.',
+          message: "Please check the highlighted fields.",
         };
       case 401:
         return {
@@ -63,14 +63,14 @@ const describeAuthError = (
       case 429:
         return {
           fieldErrors: noFieldErrors,
-          message: 'Too many attempts. Please wait a few minutes and try again.',
+          message: "Too many attempts. Please wait a few minutes and try again.",
         };
       default:
         return { fieldErrors: noFieldErrors, message: error.message };
     }
   }
 
-  return { fieldErrors: noFieldErrors, message: 'Something went wrong. Please try again.' };
+  return { fieldErrors: noFieldErrors, message: "Something went wrong. Please try again." };
 };
 
 export { describeAuthError, noFieldErrors };

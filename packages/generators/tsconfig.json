@@ -3,11 +3,10 @@
   "extends": "@hireline/typescript-config/base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "ES2023"
   },
-  "include": ["src"],
+  "include": ["src", "oxlint.config.ts"],
   "exclude": ["node_modules", "dist", ".turbo", "test"]
 }

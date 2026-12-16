@@ -1,11 +1,11 @@
-import type { AuthFormState } from '@feature/auth/auth.errors';
-import type { SubmitEvent } from 'react';
+import type { AuthFormState } from "@feature/auth/auth.errors";
+import type { SubmitEvent } from "react";
 
-import { describeAuthError } from '@feature/auth/auth.errors';
-import { signInFormOpts, signInMutation } from '@feature/auth/auth.options';
-import { useAppForm, withForm } from '@hooks/use-app-form';
-import { Link, useHydrated } from '@tanstack/react-router';
-import { useCallback } from 'react';
+import { describeAuthError } from "@feature/auth/auth.errors";
+import { signInFormOpts, signInMutation } from "@feature/auth/auth.options";
+import { useAppForm, withForm } from "@hooks/use-app-form";
+import { Link, useHydrated } from "@tanstack/react-router";
+import { useCallback } from "react";
 
 type FieldProps = AuthFormState & {
   disabled: boolean;
@@ -51,7 +51,7 @@ const SignInFields = withForm({
                 <field.TextField
                   autoComplete="username"
                   disabled={disabled}
-                  error={fieldErrors['email']}
+                  error={fieldErrors["email"]}
                   id="email"
                   label="Email"
                   placeholder="you@example.com"
@@ -65,7 +65,7 @@ const SignInFields = withForm({
                 <field.PasswordField
                   autoComplete="current-password"
                   disabled={disabled}
-                  error={fieldErrors['password']}
+                  error={fieldErrors["password"]}
                   id="password"
                   label={passwordLabel}
                   placeholder="Enter your password"
@@ -98,7 +98,7 @@ const SignInForm = () => {
   });
 
   const { fieldErrors, message } = describeAuthError(signIn.error, {
-    invalidCredentialsMessage: 'Invalid email or password.',
+    invalidCredentialsMessage: "Invalid email or password.",
     mfaRequired: signIn.data?.mfaRequired,
   });
 

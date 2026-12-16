@@ -1,25 +1,25 @@
-import type { LatticeStatus } from '@components/ui/loader/loader.type';
-import type { FC } from 'react';
+import type { LatticeStatus } from "@components/ui/loader/loader.type";
+import type { FC } from "react";
 
-import { Alert, AlertDescription, AlertTitle } from '@components/ui/alert';
-import { Badge } from '@components/ui/badge';
-import { Button, buttonVariants } from '@components/ui/button';
-import { Loader } from '@components/ui/loader/loader';
-import { Skeleton as SkeletonUi } from '@components/ui/skeleton';
-import { describeAuthError } from '@feature/auth/auth.errors';
-import { postVerifyEmail } from '@feature/auth/auth.function';
+import { Alert, AlertDescription, AlertTitle } from "@components/ui/alert";
+import { Badge } from "@components/ui/badge";
+import { Button, buttonVariants } from "@components/ui/button";
+import { Loader } from "@components/ui/loader/loader";
+import { Skeleton as SkeletonUi } from "@components/ui/skeleton";
+import { describeAuthError } from "@feature/auth/auth.errors";
+import { postVerifyEmail } from "@feature/auth/auth.function";
 import {
   emailVerificationCooldownOptions,
   meQueryOptions,
   resendVerificationMutation,
-} from '@feature/auth/auth.options';
-import { formatCountdown, useCooldown } from '@hooks/use-cooldown';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useRouter, useSearch } from '@tanstack/react-router';
-import { AlertCircleIcon, MailIcon } from 'lucide-react';
-import { useCallback, useEffect, useMemo } from 'react';
+} from "@feature/auth/auth.options";
+import { formatCountdown, useCooldown } from "@hooks/use-cooldown";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useRouter, useSearch } from "@tanstack/react-router";
+import { AlertCircleIcon, MailIcon } from "lucide-react";
+import { useCallback, useEffect, useMemo } from "react";
 
-import { Route } from '../../routes/_auth/verify-email';
+import { Route } from "../../routes/_auth/verify-email";
 
 interface TokenlessFlowProps {
   email: string;
@@ -36,7 +36,7 @@ interface Texts {
 }
 
 const verifyLinkExpiredMessage =
-  'Verification links are single-use and expire - request a new one below.';
+  "Verification links are single-use and expire - request a new one below.";
 
 const TokenFlow: FC<TokenFlowProps> = ({ email, token }) => {
   const queryClient = useQueryClient();
@@ -50,62 +50,63 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token }) => {
   const router = useRouter();
 
   const status: LatticeStatus = verify.isSuccess
-    ? 'done'
+    ? "done"
     : verify.isError || !token
-      ? 'error'
-      : 'working';
+      ? "error"
+      : "working";
 
   const { secondsLeft, isPending: isCooldownPending } = useCooldown(
     emailVerificationCooldownOptions,
   );
-  const isCoolingDown = status === 'error' && secondsLeft > 0;
+  const isCoolingDown = status === "error" && secondsLeft > 0;
   const isDisabled =
-    status === 'working' ||
-    (status === 'error' && (isCooldownPending || isCoolingDown || resend.isPending));
-  const isLoading = status === 'working' || resend.isPending;
+    status === "working" ||
+    (status === "error" && (isCooldownPending || isCoolingDown || resend.isPending));
+  const isLoading = status === "working" || resend.isPending;
 
   const texts: Record<LatticeStatus, Texts> = useMemo(
     () => ({
       done: {
         bottomText:
-          'If you opened this from your email app, you can close that tab and return to Hireline',
-        buttonText: 'Continue to Hireline',
+          "If you opened this from your email app, you can close that tab and return to Hireline",
+        buttonText: "Continue to Hireline",
         description: `${email} is confirmed. You're signed in - your resume is waiting`,
-        title: 'Email verified',
+        title: "Email verified",
       },
       error: {
         bottomText:
-          'Resending sends a new link to your account email and needs you to be signed in. If you;re signed out, sign in first.',
-        buttonText: 'Resend verification email',
+          "Resending sends a new link to your account email and needs you to be signed in. If you;re signed out, sign in first.",
+        buttonText: "Resend verification email",
         description:
           "That link can't be used anymore. Request a fresh one and we'll email it to you.",
-        title: 'This link has expired',
+        title: "This link has expired",
       },
       working: {
         bottomText: "Don't close this tab - we'll bring you back to Hireline as soon as it's done.",
-        buttonText: 'Verifying...',
+        buttonText: "Verifying...",
         description: `Hold on while we confirm ${email}. This usually takes a second`,
-        title: 'Verifying your email...',
+        title: "Verifying your email...",
       },
     }),
     [email],
   );
   const buttonLabel = resend.isPending
-    ? 'Sending verification email'
+    ? "Sending verification email"
     : isCoolingDown
       ? `Resend verification email in ${formatCountdown(secondsLeft)}s`
       : texts[status].buttonText;
 
-  const handleOnClick = useCallback(async () => {
+  const handleOnClick = useCallback(() => {
     if (verify.isSuccess) {
-      await router.navigate({ to: '/' });
+      void router.navigate({ to: "/" });
       return;
     }
 
     resend.mutate(undefined, {
-      onSettled: () =>
+      onSettled: () => {
         // Success or 429: ask the server how long is left and restart the countdown from that.
-        queryClient.invalidateQueries({ queryKey: emailVerificationCooldownOptions.queryKey }),
+        void queryClient.invalidateQueries({ queryKey: emailVerificationCooldownOptions.queryKey });
+      },
     });
   }, [verify.isSuccess, router, resend, queryClient]);
 
@@ -154,9 +155,10 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
 
   const handleOnClick = useCallback(() => {
     resend.mutate(undefined, {
-      onSettled: () =>
+      onSettled: () => {
         // Success or 429: ask the server how long is left and restart the countdown from that.
-        queryClient.invalidateQueries({ queryKey: emailVerificationCooldownOptions.queryKey }),
+        void queryClient.invalidateQueries({ queryKey: emailVerificationCooldownOptions.queryKey });
+      },
     });
   }, [resend, queryClient]);
 
@@ -176,7 +178,7 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
           <AlertDescription>
             {
               describeAuthError(resend.error, {
-                conflictMessage: 'This email address is already verified',
+                conflictMessage: "This email address is already verified",
               }).message
             }
           </AlertDescription>
@@ -201,10 +203,10 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
         onClick={handleOnClick}
       >
         {resend.isPending
-          ? 'Sending verification email'
+          ? "Sending verification email"
           : secondsLeft > 0
             ? `Resend verification email in ${formatCountdown(secondsLeft)}s`
-            : 'Resend verification email'}
+            : "Resend verification email"}
       </Button>
       <p className="text-muted-foreground text-sm">
         Didn't get it? Check spam or promotions, wait a minute, then resend.
@@ -246,7 +248,7 @@ export const VerifyEmail = () => {
           <AlertTitle>Failed to load the user</AlertTitle>
           <AlertDescription>Sign up and come back here later.</AlertDescription>
         </Alert>
-        <Link to="/sign-up" className={buttonVariants({ variant: 'outline' })}>
+        <Link to="/sign-up" className={buttonVariants({ variant: "outline" })}>
           Return to sign up
         </Link>
       </div>

@@ -1,25 +1,25 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { ApiError } from '@lib/request';
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { createRouter } from '@tanstack/react-router';
-import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
+import { ApiError } from "@lib/request";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import { createRouter } from "@tanstack/react-router";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
-import { routeTree } from './routeTree.gen';
+import { routeTree } from "./routeTree.gen";
 
 // Session expired or missing: send the user to login (browser only)
 const handleAuthError = (error: unknown) => {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
 
   if (!(error instanceof ApiError) || error.status !== 401) return;
   // A 401 from /auth/* itself (wrong password, wrong MFA code) is a form error,
   // not an expired session. `exception.path` is the path the server saw.
-  if (error.exception?.path.includes('/auth/')) return;
+  if (error.exception?.path.includes("/auth/")) return;
 
-  window.location.assign('/login');
+  window.location.assign("/login");
 };
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     authLeftSlot?: () => ReactNode;
     authRightSlot?: () => ReactNode;
@@ -44,7 +44,7 @@ export const getRouter = () => {
 
   const router = createRouter({
     context: { queryClient },
-    defaultPreload: 'intent',
+    defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     routeTree,
     scrollRestoration: true,

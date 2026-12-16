@@ -22,16 +22,16 @@ import {
   Scene,
   Vector2,
   WebGLRenderer,
-} from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+} from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 
-import type { PerspectiveCubesProps } from './perspective-cubes';
+import type { PerspectiveCubesProps } from "./perspective-cubes";
 
-type SceneOptions = Required<Omit<PerspectiveCubesProps, 'className' | 'variant'>>;
+type SceneOptions = Required<Omit<PerspectiveCubesProps, "className" | "variant">>;
 type TrailPoint = { x: number; z: number; age: number; distDelta: number };
 
 const MAX_TRAIL = 128;
@@ -89,7 +89,7 @@ const VignetteRGBShiftShader = {
 const overrideVertexShader = (vertexShader: string) =>
   vertexShader
     .replace(
-      '#include <common>',
+      "#include <common>",
       `#include <common>
       varying float vHeight;
       attribute vec2 aOffset;
@@ -112,7 +112,7 @@ const overrideVertexShader = (vertexShader: string) =>
       }`,
     )
     .replace(
-      '#include <begin_vertex>',
+      "#include <begin_vertex>",
       `#include <begin_vertex>
       vHeight = 0.0;
       if ( position.y > 0.0 ) {
@@ -201,8 +201,8 @@ export const createPerspectiveScene = (
   composer.setSize(width, height);
   composer.setPixelRatio(pixelRatio);
 
-  scene.add(new AmbientLight('#ffffff', 0.35));
-  const keyLight = new DirectionalLight('#ffffff', 3.0);
+  scene.add(new AmbientLight("#ffffff", 0.35));
+  const keyLight = new DirectionalLight("#ffffff", 3.0);
   keyLight.position.set(-20, 12, -6);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -264,7 +264,7 @@ export const createPerspectiveScene = (
   const count = gridSize * gridSize;
   const geometry = new RoundedBoxGeometry(CUBE_WIDTH, CUBE_HEIGHT, CUBE_WIDTH, 2, 0.12);
   const offsetAttribute = new InstancedBufferAttribute(new Float32Array(count * 2), 2);
-  geometry.setAttribute('aOffset', offsetAttribute);
+  geometry.setAttribute("aOffset", offsetAttribute);
 
   const material = new MeshPhongMaterial({ color: 0xffffff, shininess: 60 });
   material.onBeforeCompile = (shader) => {
@@ -276,7 +276,7 @@ export const createPerspectiveScene = (
     shader.vertexShader = overrideVertexShader(shader.vertexShader);
     shader.fragmentShader = shader.fragmentShader
       .replace(
-        '#include <common>',
+        "#include <common>",
         `#include <common>
         varying float vHeight;
         uniform vec3  uColorBase;
@@ -285,14 +285,14 @@ export const createPerspectiveScene = (
         uniform float uGlow;`,
       )
       .replace(
-        '#include <color_fragment>',
+        "#include <color_fragment>",
         `#include <color_fragment>
         float crest  = clamp( vHeight / uMaxHeight, 0.0, 1.0 );
         float trough = clamp( -vHeight / uMaxHeight, 0.0, 1.0 );
         diffuseColor.rgb = mix( uColorBase, uColorHigh, crest ) * ( 1.0 - trough * 0.6 );`,
       )
       .replace(
-        '#include <emissivemap_fragment>',
+        "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
         totalEmissiveRadiance += uColorHigh * crest * crest * uGlow;`,
       );
@@ -365,7 +365,7 @@ export const createPerspectiveScene = (
     composer.setPixelRatio(pixelRatio);
   });
   resizeObserver.observe(container);
-  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener("pointermove", onPointerMove);
 
   const update = (delta: number) => {
     lerpedMouse.x += (mouse.x - lerpedMouse.x) * 0.04;
@@ -410,7 +410,7 @@ export const createPerspectiveScene = (
 
   const dispose = () => {
     resizeObserver.disconnect();
-    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener("pointermove", onPointerMove);
     mesh.dispose(); // instance buffers
     geometry.dispose();
     material.dispose();

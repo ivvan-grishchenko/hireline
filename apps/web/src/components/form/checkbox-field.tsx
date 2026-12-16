@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { Checkbox } from '@components/ui/checkbox';
-import { Field, FieldLabel } from '@components/ui/field';
-import { useFieldContext } from '@hooks/use-app-form';
-import { useCallback } from 'react';
+import { Checkbox } from "@components/ui/checkbox";
+import { Field, FieldLabel } from "@components/ui/field";
+import { useFieldContext } from "@hooks/use-app-form";
+import { useCallback } from "react";
 
 type CheckboxFieldProps = {
   disabled?: boolean;
@@ -13,7 +13,7 @@ type CheckboxFieldProps = {
 
 export const CheckboxField = ({ disabled, id, label }: CheckboxFieldProps) => {
   const field = useFieldContext<boolean>();
-  const accessibleLabel = typeof label === 'string' ? label : 'Accept terms';
+  const accessibleLabel = typeof label === "string" ? label : "Accept terms";
 
   const handleCheckChanged = useCallback(
     (checked: boolean) => field.handleChange(checked),

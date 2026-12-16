@@ -1,11 +1,11 @@
-import type { AuthFormState } from '@feature/auth/auth.errors';
-import type { SubmitEvent } from 'react';
+import type { AuthFormState } from "@feature/auth/auth.errors";
+import type { SubmitEvent } from "react";
 
-import { describeAuthError } from '@feature/auth/auth.errors';
-import { signUpFormOpts, signUpMutation } from '@feature/auth/auth.options';
-import { useAppForm, withForm } from '@hooks/use-app-form';
-import { useHydrated } from '@tanstack/react-router';
-import { useCallback } from 'react';
+import { describeAuthError } from "@feature/auth/auth.errors";
+import { signUpFormOpts, signUpMutation } from "@feature/auth/auth.options";
+import { useAppForm, withForm } from "@hooks/use-app-form";
+import { useHydrated } from "@tanstack/react-router";
+import { useCallback } from "react";
 
 type FieldProps = AuthFormState & {
   disabled: boolean;
@@ -42,7 +42,7 @@ const SignUpFields = withForm({
                 <field.TextField
                   autoComplete="name"
                   disabled={disabled}
-                  error={fieldErrors['name']}
+                  error={fieldErrors["name"]}
                   id="name"
                   label="Full name"
                   placeholder="Your full name"
@@ -55,7 +55,7 @@ const SignUpFields = withForm({
                 <field.TextField
                   autoComplete="email"
                   disabled={disabled}
-                  error={fieldErrors['email']}
+                  error={fieldErrors["email"]}
                   id="sign-up-email"
                   label="Email"
                   placeholder="you@example.com"
@@ -69,7 +69,7 @@ const SignUpFields = withForm({
                 <field.PasswordField
                   autoComplete="new-password"
                   disabled={disabled}
-                  error={fieldErrors['password']}
+                  error={fieldErrors["password"]}
                   hint="Use at least 8 characters."
                   id="sign-up-password"
                   label="Password"
@@ -104,7 +104,7 @@ const SignUpForm = () => {
   });
 
   const { fieldErrors, message } = describeAuthError(signUp.error, {
-    conflictMessage: 'An account with this email already exists. Try signing in instead.',
+    conflictMessage: "An account with this email already exists. Try signing in instead.",
   });
 
   return (

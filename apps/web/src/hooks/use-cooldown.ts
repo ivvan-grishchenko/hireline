@@ -1,12 +1,12 @@
-import type { QueryKey } from '@tanstack/react-query';
+import type { QueryKey } from "@tanstack/react-query";
 
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 interface CooldownQuery {
   queryKey: QueryKey;
   /** Resolves to the seconds left until the action is allowed again. */
-  queryFn: () => Promise<{ retryAfter: number }>;
+  queryFn: (options: { signal: AbortSignal }) => Promise<{ retryAfter: number }>;
 }
 
 /**
@@ -48,7 +48,7 @@ const formatCountdown = (totalSeconds: number): string => {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
 
-  return `${m}:${String(s).padStart(2, '0')}`;
+  return `${m}:${String(s).padStart(2, "0")}`;
 };
 
 export type { CooldownQuery };

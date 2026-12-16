@@ -584,7 +584,14 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  packages/oxlint-config: {}
+  packages/oxlint-config:
+    devDependencies:
+      '@hireline/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
 
   packages/typescript-config: {}
 
