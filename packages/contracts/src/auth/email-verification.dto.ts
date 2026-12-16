@@ -9,7 +9,6 @@ const verificationTokenSchema = z.object({
       examples: ['0f9c2a7d4e8b1a6c3d5e7f9a0b2c4d6e'],
     }),
 });
-
 const emailVerificationResultSchema = z
   .object({
     email: z.email().meta({
@@ -25,7 +24,23 @@ const emailVerificationResultSchema = z
     examples: [{ email: 'jane@example.com', emailVerified: true }],
   });
 
-type VerificationTokenDto = z.infer<typeof verificationTokenSchema>;
+const emailVerificationCooldownSchema = z
+  .object({
+    retryAfter: z.number().meta({
+      description:
+        'Amount of seconds left before retrying to request email verification link again',
+    }),
+  })
+  .meta({ examples: [{ retryAfter: 60 }] });
 
-export type { VerificationTokenDto };
-export { emailVerificationResultSchema, verificationTokenSchema };
+type VerificationTokenDto = z.infer<typeof verificationTokenSchema>;
+type EmailVerificationResultDto = z.infer<typeof emailVerificationResultSchema>;
+
+type EmailVerificationCooldownResponseDto = z.infer<typeof emailVerificationCooldownSchema>;
+
+export type {
+  VerificationTokenDto,
+  EmailVerificationResultDto,
+  EmailVerificationCooldownResponseDto,
+};
+export { verificationTokenSchema, emailVerificationResultSchema, emailVerificationCooldownSchema };
