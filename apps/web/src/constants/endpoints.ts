@@ -1,14 +1,19 @@
 // For string params, encode them: (slug: string) => `/users/${encodeURIComponent(slug)}` as const
 const endpoints = {
   auth: {
+    emailVerification: {
+      resend: '/auth/email/verification',
+      resendCooldown: '/auth/email/verification/cooldown',
+      verify: '/auth/email/verify',
+    },
     forgotPassword: '/auth/password/forgot',
+    me: '/auth/me',
     mfa: {
       confirm: '/auth/mfa/confirm',
       disable: '/auth/mfa/disable',
       enroll: '/auth/mfa/enroll',
       verify: '/auth/mfa/verify',
     },
-    resendVerification: '/auth/email/verification',
     resetPassword: '/auth/password/reset',
     session: (id: string) => `/auth/sessions/${encodeURIComponent(id)}` as const,
     sessions: '/auth/sessions',
@@ -16,7 +21,6 @@ const endpoints = {
     signOut: '/auth/sign-out',
     signOutEverywhere: '/auth/sign-out-everywhere',
     signUp: '/auth/sign-up',
-    verifyEmail: '/auth/email/verify',
   },
 } as const;
 

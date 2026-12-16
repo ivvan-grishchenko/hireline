@@ -1,6 +1,7 @@
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
-import viteReact from '@vitejs/plugin-react';
+import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react';
 import rsc from '@vitejs/plugin-rsc';
 import { defineConfig } from 'vite';
 
@@ -11,6 +12,7 @@ export default defineConfig({
     tanstackStart({ importProtection: { behavior: 'error' }, rsc: { enabled: true } }),
     rsc(),
     viteReact(),
+    babel({ presets: [reactCompilerPreset()] }),
   ],
   resolve: {
     tsconfigPaths: true,

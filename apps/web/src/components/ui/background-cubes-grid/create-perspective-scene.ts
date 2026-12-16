@@ -193,9 +193,11 @@ export const createPerspectiveScene = (
   renderer.setPixelRatio(pixelRatio);
 
   const composer = new EffectComposer(renderer);
+  const shaderPass = new ShaderPass(VignetteRGBShiftShader);
+  const outputPass = new OutputPass();
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new ShaderPass(VignetteRGBShiftShader));
-  composer.addPass(new OutputPass());
+  composer.addPass(shaderPass);
+  composer.addPass(outputPass);
   composer.setSize(width, height);
   composer.setPixelRatio(pixelRatio);
 
@@ -409,14 +411,19 @@ export const createPerspectiveScene = (
   const dispose = () => {
     resizeObserver.disconnect();
     window.removeEventListener('pointermove', onPointerMove);
+    mesh.dispose(); // instance buffers
     geometry.dispose();
     material.dispose();
     depthMaterial.dispose();
     rayPlane.geometry.dispose();
     rayPlane.material.dispose();
     trailTexture.dispose();
+    keyLight.dispose(); // shadow map
+    shaderPass.dispose(); // composer.dispose() doesn't dispose passes
+    outputPass.dispose();
     composer.dispose();
     renderer.dispose();
+    renderer.forceContextLoss();
   };
 
   return { dispose, update };
