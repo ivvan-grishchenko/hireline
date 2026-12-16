@@ -88,4 +88,15 @@ describe('EmailVerificationController', () => {
       expect(emailVerificationService.send).toHaveBeenCalledWith(user);
     });
   });
+
+  describe('getCooldown', () => {
+    it('should return the seconds left before the next resend', async () => {
+      const user = userFactory.build();
+
+      cooldownService.remaining.mockResolvedValue(42);
+
+      await expect(unit.getCooldown(user)).resolves.toEqual({ retryAfter: 42 });
+      expect(cooldownService.remaining).toHaveBeenCalledWith(user.id);
+    });
+  });
 });
