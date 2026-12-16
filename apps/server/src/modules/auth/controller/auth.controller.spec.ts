@@ -32,6 +32,23 @@ describe('AuthController', () => {
     sessionService = testBed.unitRef.get(SessionService);
   });
 
+  describe('me', () => {
+    it('should return the current user', () => {
+      const user = userFactory.build({ emailVerified: true });
+
+      expect(unit.me(user)).toEqual(user);
+    });
+
+    it('should return the current user before the email is verified', () => {
+      const user = userFactory.build({ emailVerified: false });
+
+      const result = unit.me(user);
+
+      expect(result).toEqual(user);
+      expect(result.emailVerified).toBe(false);
+    });
+  });
+
   describe('list', () => {
     let userId: string;
     let currentSession: SessionRecord;

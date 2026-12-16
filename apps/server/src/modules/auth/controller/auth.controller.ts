@@ -1,4 +1,5 @@
 import type { SignInDto, SignUpDto } from '@hireline/contracts/auth';
+import type { User } from '@hireline/contracts/user';
 import type { SessionRecord } from '@nestjs/authentication';
 
 import { ApiAuth, ApiErrorResponses, ApiResponses, ApiUnexpectedError } from '@decorator/swagger';
@@ -45,6 +46,26 @@ export class AuthController {
     private readonly emailVerificationService: EmailVerificationService,
     private readonly sessionService: SessionService,
   ) {}
+
+  // The session started at sign-up is enough: a user whose email is not
+  // verified yet still reads their own profile. A session still waiting for
+  // its second factor is refused by the guard (401 mfa_required).
+  @Get('me')
+  @ApiResponses(userSchema, { [HttpStatus.OK]: 'The signed-in user profile' })
+  @ApiAuth()
+  @ApiOperation({
+    description:
+      'Returns the profile of the user identified by the session cookie, including email-verification status. Available to users who have not verified their email yet. The response never includes the password hash.',
+    operationId: 'getCurrentUser',
+    summary: 'Get the current user',
+  })
+  @ApiErrorResponses({
+    [HttpStatus.UNAUTHORIZED]:
+      'No valid session, or a session still waiting for its second factor (mfa_required)',
+  })
+  me(@CurrentUser() user: User) {
+    return user;
+  }
 
   @Get('sessions')
   @ApiResponses(sessionListSchema, {
