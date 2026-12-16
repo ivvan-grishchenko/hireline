@@ -1,0 +1,37 @@
+# VCS and per-run worktrees
+.git
+.gitignore
+.worktrees
+
+# Dependencies (reinstalled inside the image from pnpm-lock.yaml)
+**/node_modules
+node_modules
+
+# Local build outputs (rebuilt inside the image)
+**/dist
+dist
+**/.output
+**/.turbo
+.turbo
+coverage
+**/coverage
+
+# Secrets and local environment files (never baked into an image)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+**/*.pem
+**/*.key
+
+# Editor / OS / tooling noise
+.vscode
+.idea
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Local Docker / Compose artifacts not needed to build the images
+docker-compose.yaml
+docker-compose.yml
