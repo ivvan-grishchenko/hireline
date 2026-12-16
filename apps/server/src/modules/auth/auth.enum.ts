@@ -1,6 +1,7 @@
 export const AUTH_INJECT = {
   CREDENTIALS_SERVICE: 'AuthCredentialsService',
   EMAIL_TOKEN_AUTH_STORE: 'AuthEmailTokenAuthStore',
+  EMAIL_VERIFICATION_COOLDOWN_SERVICE: 'AuthEmailVerificationCooldownService',
   EMAIL_VERIFICATION_MAILER: 'AuthEmailVerificationMailer',
   JWT_AUTH_PROVIDER: 'AuthJwtAuthProvider',
   MAGIC_LINK_AUTH_STORE: 'AuthMagicLinkAuthStore',

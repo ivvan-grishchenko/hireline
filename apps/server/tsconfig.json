@@ -9,6 +9,7 @@
       "@config/*": ["./src/configs/*"],
       "@core/*": ["./src/core/*"],
       "@decorator/*": ["./src/decorators/*"],
+      "@exception/*": ["./src/exceptions/*"],
       "@filter/*": ["./src/filters/*"],
       "@interceptor/*": ["./src/interceptors/*"],
       "@module/*": ["./src/modules/*"],
