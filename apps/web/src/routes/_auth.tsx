@@ -1,6 +1,6 @@
-import { BackgroundCubesGrid } from '@components/ui/background-cubes-grid/background-cubes-grid';
-import { ClientOnly, Outlet, createFileRoute, useMatches } from '@tanstack/react-router';
-import { FileTextIcon } from 'lucide-react';
+import { BackgroundCubesGrid } from "@components/ui/background-cubes-grid/background-cubes-grid";
+import { ClientOnly, Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
+import { FileTextIcon } from "lucide-react";
 
 const Logo = () => (
   <div className="relative z-10 flex items-center gap-2.5">
@@ -40,6 +40,6 @@ const RouteComponent = () => {
   );
 };
 
-export const Route = createFileRoute('/_auth')({
+export const Route = createFileRoute("/_auth")({
   component: RouteComponent,
 });

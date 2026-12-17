@@ -7,6 +7,7 @@ import {
   ApiForbiddenResponse,
   ApiInternalServerErrorResponse,
   ApiNotFoundResponse,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
@@ -18,6 +19,7 @@ const errorResponse = {
   [HttpStatus.NOT_FOUND]: ApiNotFoundResponse,
   [HttpStatus.CONFLICT]: ApiConflictResponse,
   [HttpStatus.UNPROCESSABLE_ENTITY]: ApiUnprocessableEntityResponse,
+  [HttpStatus.TOO_MANY_REQUESTS]: ApiTooManyRequestsResponse,
   [HttpStatus.INTERNAL_SERVER_ERROR]: ApiInternalServerErrorResponse,
   [HttpStatus.BAD_GATEWAY]: ApiBadGatewayResponse,
 } as const;

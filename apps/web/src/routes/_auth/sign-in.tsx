@@ -1,8 +1,8 @@
-import { SignInForm } from '@components/auth/sign-in-form';
-import { Badge } from '@components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader } from '@components/ui/card';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { CircleCheckIcon } from 'lucide-react';
+import { SignInForm } from "@components/auth/sign-in-form";
+import { Badge } from "@components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader } from "@components/ui/card";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { CircleCheckIcon } from "lucide-react";
 
 const LeftContent = () => (
   <>
@@ -11,7 +11,7 @@ const LeftContent = () => (
     <div className="mt-8">
       <SignInForm />
       <p className="mt-6 text-center text-base">
-        New here?{' '}
+        New here?{" "}
         <Link className="text-primary" to="/sign-up">
           Create a free account
         </Link>
@@ -53,7 +53,7 @@ const RightContent = () => (
           </div>
           <p className="mt-6 text-xs font-semibold tracking-wide">SKILLS</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {['Figma', 'User research', 'Prototyping'].map((skill) => (
+            {["Figma", "User research", "Prototyping"].map((skill) => (
               <Badge key={skill}>{skill}</Badge>
             ))}
           </div>
@@ -67,6 +67,6 @@ const RightContent = () => (
   </>
 );
 
-export const Route = createFileRoute('/_auth/sign-in')({
+export const Route = createFileRoute("/_auth/sign-in")({
   staticData: { authLeftSlot: LeftContent, authRightSlot: RightContent },
 });

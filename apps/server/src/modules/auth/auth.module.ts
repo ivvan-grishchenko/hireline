@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import {
   CredentialsServiceProvider,
   EmailTokenAuthStoreProvider,
+  EmailVerificationCooldownServiceProvider,
   EmailVerificationMailerProvider,
   JwtAuthProviderProvider,
   MagicLinkAuthStoreProvider,
@@ -41,6 +42,7 @@ import {
   providers: [
     CredentialsServiceProvider,
     EmailTokenAuthStoreProvider,
+    EmailVerificationCooldownServiceProvider,
     EmailVerificationMailerProvider,
     JwtAuthProviderProvider,
     MagicLinkAuthStoreProvider,

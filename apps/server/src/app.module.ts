@@ -5,13 +5,16 @@ import { DbConfig } from '@config/db.config';
 import { GoogleConfig } from '@config/google.config';
 import { JwtConfig } from '@config/jwt.config';
 import { MailConfig } from '@config/mail.config';
+import { RedisConfig } from '@config/redis.config';
 import { TotpConfig } from '@config/totp.config';
 import { relations } from '@hireline/database/schema';
+import { createKeyv } from '@keyv/redis';
 import { AuthModule } from '@module/auth/auth.module';
 import { ConfigModule } from '@module/config.module';
 import { LoggerModule } from '@module/logger.module';
 import { AuthenticationModule, google } from '@nestjs/authentication';
-import { Module } from '@nestjs/common';
+import { CacheModule } from '@nestjs/cache-manager';
+import { Logger, Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { DrizzleModule } from '@nestjs/drizzle';
@@ -38,6 +41,21 @@ import { join } from 'node:path';
         ttl: minutes(15),
       },
     ]),
+
+    CacheModule.registerAsync({
+      inject: [RedisConfig.KEY],
+      isGlobal: true,
+      useFactory: (redisConfig: ConfigType<typeof RedisConfig>) => {
+        const logger = new Logger('Redis');
+        const redis = createKeyv(redisConfig.url);
+
+        // Required: Keyv throws on an unhandled 'error' event when the connection drops.
+        redis.on('error', (err) => logger.error(err));
+
+        return { stores: [redis] };
+      },
+    }),
+
     DrizzleModule.forRootAsync({
       inject: [DbConfig.KEY],
       useFactory: (dbConfig: ConfigType<typeof DbConfig>) => ({
@@ -46,6 +64,7 @@ import { join } from 'node:path';
         relations,
       }),
     }),
+
     MailModule.forRootAsync({
       imports: [NestConfigModule.forFeature(MailConfig)],
       inject: [AppConfig.KEY, MailConfig.KEY],
@@ -65,6 +84,7 @@ import { join } from 'node:path';
             : new ResendTransport({ apiKey: mailConfig.apiKey }),
       }),
     }),
+
     AuthenticationModule.forRootAsync({
       imports: [
         NestConfigModule.forFeature(JwtConfig),

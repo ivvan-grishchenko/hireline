@@ -5,6 +5,7 @@ const CONFIG_TOKENS = {
   JWT: 'jwt',
   MAIL: 'mail',
   OTEL: 'opentelemetry',
+  REDIS: 'redis',
   TOTP: 'totp',
 } as const;
 

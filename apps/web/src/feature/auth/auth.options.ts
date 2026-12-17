@@ -1,17 +1,29 @@
-import type { SignInDto, SignInResultDto, SignUpDto } from '@hireline/contracts/auth';
-import type { User } from '@hireline/contracts/user';
+import type { SignInDto, SignInResultDto, SignUpDto } from "@hireline/contracts/auth";
+import type { User } from "@hireline/contracts/user";
+import type { CooldownQuery } from "@hooks/use-cooldown";
 
-import { endpoints } from '@constants/endpoints';
-import { signInSchema, signUpSchema } from '@hireline/contracts/auth';
-import { api } from '@lib/request';
-import { formOptions } from '@tanstack/react-form-start';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from '@tanstack/react-router';
+import { endpoints } from "@constants/endpoints";
+import { signInSchema, signUpSchema } from "@hireline/contracts/auth";
+import { api } from "@lib/request";
+import { formOptions } from "@tanstack/react-form-start";
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+
+import { getEmailVerificationCooldown, getMe } from "./auth.function";
+
+const meQueryOptions = queryOptions({
+  queryFn: ({ signal }) => getMe({ signal }),
+  queryKey: ["me"],
+});
+const emailVerificationCooldownOptions: CooldownQuery = {
+  queryFn: ({ signal }) => getEmailVerificationCooldown({ signal }),
+  queryKey: ["cooldown", "email-verification"],
+};
 
 const signInFormOpts = formOptions({
   defaultValues: {
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   },
   validators: {
     onChange: signInSchema,
@@ -19,9 +31,9 @@ const signInFormOpts = formOptions({
 });
 
 const signUpFormDefaultValues: SignUpDto = {
-  email: '',
+  email: "",
   name: undefined,
-  password: '',
+  password: "",
 };
 const signUpFormOpts = formOptions({
   defaultValues: signUpFormDefaultValues,
@@ -32,7 +44,7 @@ const signUpFormOpts = formOptions({
 
 const forgotPasswordOpts = formOptions({
   defaultValues: {
-    email: '',
+    email: "",
   },
   validators: { onChange: signInSchema.pick({ email: true }) },
 });
@@ -52,7 +64,7 @@ const signInMutation = () => {
       // previous (anonymous or different) user, and re-run route guards.
       queryClient.clear();
       await router.invalidate();
-      await router.navigate({ to: '/' }); // or the `redirect` search param, if you use one
+      await router.navigate({ to: "/" }); // or the `redirect` search param, if you use one
     },
   });
 };
@@ -68,8 +80,14 @@ const signUpMutation = () => {
       // anonymous user and re-run route guards before heading to the index page.
       queryClient.clear();
       await router.invalidate();
-      await router.navigate({ to: '/' });
+      await router.navigate({ to: "/" });
     },
+  });
+};
+
+const resendVerificationMutation = () => {
+  return useMutation({
+    mutationFn: () => api.post<void>(endpoints.auth.emailVerification.resend),
   });
 };
 
@@ -80,16 +98,19 @@ const forgotPasswordMutation = () => {
     mutationFn: (body: { email: string }) => api.post<void>(endpoints.auth.forgotPassword, body),
     onSuccess: async () => {
       // TODO: navigate to a proper route
-      await router.navigate({ to: '/' });
+      await router.navigate({ to: "/" });
     },
   });
 };
 
 export {
+  meQueryOptions,
+  emailVerificationCooldownOptions,
   signInFormOpts,
   signUpFormOpts,
   forgotPasswordOpts,
   signInMutation,
   signUpMutation,
+  resendVerificationMutation,
   forgotPasswordMutation,
 };

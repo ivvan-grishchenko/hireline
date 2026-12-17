@@ -3,7 +3,7 @@ import type { Provider } from '@nestjs/common';
 import { AUTH_INJECT } from './auth.enum';
 import { EmailVerificationMailer, MagicLinkMailer, PasswordResetMailer } from './handler';
 import { JwtAuthProvider, OidcAuthProvider, SessionAuthProvider } from './provider';
-import { CredentialsService, StoreService } from './service';
+import { CredentialsService, EmailVerificationCooldownService, StoreService } from './service';
 import {
   EmailTokenAuthStore,
   MagicLinkAuthStore,
@@ -21,6 +21,11 @@ const CredentialsServiceProvider: Provider = {
 const EmailTokenAuthStoreProvider: Provider = {
   provide: AUTH_INJECT.EMAIL_TOKEN_AUTH_STORE,
   useClass: EmailTokenAuthStore,
+};
+
+const EmailVerificationCooldownServiceProvider: Provider = {
+  provide: AUTH_INJECT.EMAIL_VERIFICATION_COOLDOWN_SERVICE,
+  useClass: EmailVerificationCooldownService,
 };
 
 const EmailVerificationMailerProvider: Provider = {
@@ -86,6 +91,7 @@ const StoreServiceProvider: Provider = {
 export {
   CredentialsServiceProvider,
   EmailTokenAuthStoreProvider,
+  EmailVerificationCooldownServiceProvider,
   EmailVerificationMailerProvider,
   JwtAuthProviderProvider,
   MagicLinkAuthStoreProvider,

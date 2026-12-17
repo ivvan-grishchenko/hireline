@@ -1,0 +1,73 @@
+@theme inline {
+  --animate-lattice-62: lattice-62 var(--ll-cycle) cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  --animate-lattice-45: lattice-45 var(--ll-cycle) cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  --animate-lattice-35: lattice-35 var(--ll-cycle) cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  --animate-lattice-25: lattice-25 var(--ll-cycle) cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  --animate-lattice-text: lattice-text 200ms ease;
+
+  @keyframes lattice-62 {
+    0%,
+    62%,
+    100% {
+      opacity: var(--ll-idle, 0.15);
+    }
+    18%,
+    42% {
+      opacity: var(--ll-peak, 1);
+    }
+  }
+  @keyframes lattice-45 {
+    0%,
+    45%,
+    100% {
+      opacity: var(--ll-idle, 0.15);
+    }
+    13%,
+    31% {
+      opacity: var(--ll-peak, 1);
+    }
+  }
+  @keyframes lattice-35 {
+    0%,
+    35%,
+    100% {
+      opacity: var(--ll-idle, 0.15);
+    }
+    10%,
+    24% {
+      opacity: var(--ll-peak, 1);
+    }
+  }
+  @keyframes lattice-25 {
+    0%,
+    25%,
+    100% {
+      opacity: var(--ll-idle, 0.15);
+    }
+    7%,
+    17% {
+      opacity: var(--ll-peak, 1);
+    }
+  }
+  @keyframes lattice-text {
+    from {
+      opacity: 0;
+      filter: blur(2px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="lattice-run"] {
+    --ll-peak: 0.7;
+  }
+  [data-slot="lattice-run"] > span {
+    animation-delay: 0ms !important;
+    animation-duration: 1400ms !important;
+  }
+  [data-slot="lattice-loader"] * {
+    transition-property: opacity, color !important;
+    filter: none !important;
+    scale: none !important;
+  }
+}

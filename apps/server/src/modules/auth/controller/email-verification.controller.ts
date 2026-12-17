@@ -1,6 +1,8 @@
+import type { VerificationTokenDto } from '@hireline/contracts/auth';
 import type { User } from '@hireline/contracts/user';
 
 import { ApiAuth, ApiErrorResponses, ApiResponses, ApiUnexpectedError } from '@decorator/swagger';
+import { emailVerificationResultSchema, verificationTokenSchema } from '@hireline/contracts/auth';
 // oxlint-disable-next-line typescript/consistent-type-imports
 import { CurrentUser, EmailVerificationService, Public } from '@nestjs/authentication';
 import {
@@ -8,21 +10,29 @@ import {
   Body,
   ConflictException,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
 } from '@nestjs/common';
 import { ApiAcceptedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle, minutes } from '@nestjs/throttler';
 
-import type { VerificationTokenDto } from '../dto';
-
-import { emailVerificationResultSchema, verificationTokenSchema } from '../dto';
+import { AUTH_INJECT } from '../auth.enum';
+// oxlint-disable-next-line typescript/consistent-type-imports
+import { EmailVerificationCooldownService } from '../service';
 
 @ApiTags('Auth')
 @ApiUnexpectedError()
 @Controller('auth/email')
 export class EmailVerificationController {
-  constructor(private readonly emailVerificationService: EmailVerificationService) {}
+  constructor(
+    @Inject(AUTH_INJECT.EMAIL_VERIFICATION_COOLDOWN_SERVICE)
+    private readonly cooldownService: EmailVerificationCooldownService,
+
+    private readonly emailVerificationService: EmailVerificationService,
+  ) {}
 
   @Public()
   @Post('verify')
@@ -46,7 +56,9 @@ export class EmailVerificationController {
     return { email: verified.email, emailVerified: true };
   }
 
-  // "Send the link again", to the signed-in customer's current address.
+  // The per-user backoff is the real limiter. This is only an IP-level backstop,
+  // loosened so it doesn't trip before the backoff does.
+  @Throttle({ default: { limit: 10, ttl: minutes(15) } })
   @Post('verification')
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiAuth()
@@ -62,10 +74,30 @@ export class EmailVerificationController {
   @ApiErrorResponses({
     [HttpStatus.UNAUTHORIZED]: 'No valid session',
     [HttpStatus.CONFLICT]: 'The email address is already verified',
+    [HttpStatus.TOO_MANY_REQUESTS]: 'Resend cooldown active; see retryAfter (seconds)',
   })
   async resend(@CurrentUser() user: User) {
     if (user.emailVerified) throw new ConflictException('Email address already verified');
 
-    await this.emailVerificationService.send(user);
+    // Acquires the cooldown, sends, and gives the attempt back if the send throws.
+    await this.cooldownService.run(user.id, () => this.emailVerificationService.send(user));
+  }
+
+  // The client reads this on mount/refresh to restore the countdown.
+  @Throttle({ default: { limit: 30, ttl: minutes(1) } })
+  @Get('verification/cooldown')
+  @ApiResponses(emailVerificationResultSchema, {
+    [HttpStatus.OK]: 'Amount of seconds left before retry',
+  })
+  @ApiAuth()
+  @ApiOperation({
+    operationId: 'getEmailVerificationCooldown',
+    summary: 'Seconds until the verification email can be resent',
+  })
+  @ApiErrorResponses({ [HttpStatus.UNAUTHORIZED]: 'No valid session' })
+  async getCooldown(@CurrentUser() user: User) {
+    const remaining = await this.cooldownService.remaining(user.id);
+
+    return { retryAfter: remaining };
   }
 }

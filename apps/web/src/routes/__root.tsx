@@ -2,24 +2,24 @@
 import type {
   TanStackDevtoolsReactInit,
   TanStackDevtoolsReactPlugin,
-} from '@tanstack/react-devtools';
-import type { QueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+} from "@tanstack/react-devtools";
+import type { QueryClient } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
-import { ThemeProvider } from '@components/theme-provider';
-import { TanStackDevtools } from '@tanstack/react-devtools';
-import { formDevtoolsPlugin } from '@tanstack/react-form-devtools';
-import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router';
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-import React from 'react';
+import { ThemeProvider } from "@components/theme-provider";
+import { TanStackDevtools } from "@tanstack/react-devtools";
+import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
+import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import React from "react";
 
-import appCss from '../styles/app.css?url';
+import appCss from "../styles/app.css?url";
 
-const devtoolsConfig: TanStackDevtoolsReactInit['config'] = { position: 'bottom-right' };
+const devtoolsConfig: TanStackDevtoolsReactInit["config"] = { position: "bottom-right" };
 const devtoolsPlugins: TanStackDevtoolsReactPlugin[] = [
-  { name: 'Tanstack Router', render: <TanStackRouterDevtoolsPanel /> },
-  { name: 'Tanstack Query', render: <ReactQueryDevtoolsPanel /> },
+  { name: "Tanstack Router", render: <TanStackRouterDevtoolsPanel /> },
+  { name: "Tanstack Query", render: <ReactQueryDevtoolsPanel /> },
   formDevtoolsPlugin(),
 ];
 
@@ -49,11 +49,11 @@ const RootComponent = () => (
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: RootComponent,
   head: () => ({
-    links: [{ href: appCss, rel: 'stylesheet' }],
+    links: [{ href: appCss, rel: "stylesheet" }],
     meta: [
-      { charSet: 'utf-8' },
-      { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      { title: 'Hireline' },
+      { charSet: "utf-8" },
+      { content: "width=device-width, initial-scale=1", name: "viewport" },
+      { title: "Hireline" },
     ],
   }),
 });

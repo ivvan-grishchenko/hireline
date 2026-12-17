@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { ScriptOnce } from '@tanstack/react-router';
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { ScriptOnce } from "@tanstack/react-router";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 
-type Theme = 'dark' | 'light' | 'system';
+type Theme = "dark" | "light" | "system";
 
 type ThemeProviderProps = {
   children: ReactNode;
@@ -21,16 +21,16 @@ type ThemeProviderState = {
 // that could terminate the script (or a JS string literal) before
 // interpolating the JSON-encoded value into the generated script.
 const inlineScriptCharMap: Record<string, string> = {
-  '\0': '\\0',
-  '\b': '\\b',
-  '\t': '\\t',
-  '\n': '\\n',
-  '\f': '\\f',
-  '\r': '\\r',
-  '<': '\\u003C',
-  '>': '\\u003E',
-  '\u2028': '\\u2028',
-  '\u2029': '\\u2029',
+  "\0": "\\0",
+  "\b": "\\b",
+  "\t": "\\t",
+  "\n": "\\n",
+  "\f": "\\f",
+  "\r": "\\r",
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
 };
 
 const escapeForInlineScript = (value: string) =>
@@ -48,18 +48,18 @@ const getThemeScript = (storageKey: string, defaultTheme: Theme) => {
 
 const ThemeProviderContext = createContext<ThemeProviderState>({
   setTheme: () => {},
-  theme: 'system',
+  theme: "system",
 });
 
 const applyTheme = (theme: Theme) => {
   const root = document.documentElement;
-  root.classList.remove('light', 'dark');
+  root.classList.remove("light", "dark");
 
   const resolved =
-    theme === 'system'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
+    theme === "system"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
       : theme;
 
   root.classList.add(resolved);
@@ -68,8 +68,8 @@ const applyTheme = (theme: Theme) => {
 
 const ThemeProvider = ({
   children,
-  defaultTheme = 'system',
-  storageKey = 'theme',
+  defaultTheme = "system",
+  storageKey = "theme",
 }: ThemeProviderProps) => {
   const [theme, setThemeState] = useState<Theme>(defaultTheme);
   const [mounted, setMounted] = useState(false);
@@ -78,7 +78,7 @@ const ThemeProvider = ({
     const stored = localStorage.getItem(storageKey);
     // oxlint-disable-next-line react/set-state-in-effect
     setThemeState(
-      stored === 'light' || stored === 'dark' || stored === 'system' ? stored : defaultTheme,
+      stored === "light" || stored === "dark" || stored === "system" ? stored : defaultTheme,
     );
     setMounted(true);
   }, [defaultTheme, storageKey]);
@@ -89,13 +89,13 @@ const ThemeProvider = ({
   }, [theme, mounted]);
 
   useEffect(() => {
-    if (!mounted || theme !== 'system') return;
+    if (!mounted || theme !== "system") return;
 
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyTheme('system');
-    media.addEventListener('change', onChange);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme("system");
+    media.addEventListener("change", onChange);
 
-    return () => media.removeEventListener('change', onChange);
+    return () => media.removeEventListener("change", onChange);
   }, [theme, mounted]);
 
   const setTheme = useCallback(
