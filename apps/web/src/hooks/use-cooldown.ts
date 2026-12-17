@@ -7,6 +7,8 @@ interface CooldownQuery {
   queryKey: QueryKey;
   /** Resolves to the seconds left until the action is allowed again. */
   queryFn: (options: { signal: AbortSignal }) => Promise<{ retryAfter: number }>;
+  /** False when the caller has no session yet: skip the (authenticated) query entirely. */
+  enabled?: boolean;
 }
 
 /**
@@ -17,8 +19,8 @@ interface CooldownQuery {
  * After the action runs (success or 429), call
  * queryClient.invalidateQueries({ queryKey: query.queryKey }) to restart the countdown.
  */
-const useCooldown = ({ queryKey, queryFn }: CooldownQuery) => {
-  const { data, dataUpdatedAt, isPending } = useQuery({ queryFn, queryKey });
+const useCooldown = ({ queryKey, queryFn, enabled = true }: CooldownQuery) => {
+  const { data, dataUpdatedAt, isPending } = useQuery({ enabled, queryFn, queryKey });
 
   const deadline = data ? dataUpdatedAt + data.retryAfter * 1_000 : 0;
   const [now, setNow] = useState(() => Date.now());
@@ -39,7 +41,9 @@ const useCooldown = ({ queryKey, queryFn }: CooldownQuery) => {
   }, [deadline]);
 
   return {
-    isPending, // true until the first response, so the button doesn't flash enabled
+    // true until the first response, so the button doesn't flash enabled;
+    // false while disabled, so a signed-out caller is never stuck "pending"
+    isPending: enabled && isPending,
     secondsLeft: Math.max(0, Math.ceil((deadline - now) / 1_000)),
   };
 };

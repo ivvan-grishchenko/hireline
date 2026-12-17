@@ -21,6 +21,7 @@ env:
   DB_USER: hireline
   DB_PASSWORD: hireline
   DB_NAME: hireline
+  REDIS_URL: redis://localhost:6379
   DATABASE_URL: postgresql://hireline:hireline@localhost:5432/hireline
   JWT_SECRET: ci-test-jwt-secret-for-e2e-only-0001
   JWT_TTL: 15m

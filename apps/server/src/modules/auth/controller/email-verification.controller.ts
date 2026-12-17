@@ -2,7 +2,11 @@ import type { VerificationTokenDto } from '@hireline/contracts/auth';
 import type { User } from '@hireline/contracts/user';
 
 import { ApiAuth, ApiErrorResponses, ApiResponses, ApiUnexpectedError } from '@decorator/swagger';
-import { emailVerificationResultSchema, verificationTokenSchema } from '@hireline/contracts/auth';
+import {
+  emailVerificationCooldownSchema,
+  emailVerificationResultSchema,
+  verificationTokenSchema,
+} from '@hireline/contracts/auth';
 // oxlint-disable-next-line typescript/consistent-type-imports
 import { CurrentUser, EmailVerificationService, Public } from '@nestjs/authentication';
 import {
@@ -86,7 +90,7 @@ export class EmailVerificationController {
   // The client reads this on mount/refresh to restore the countdown.
   @Throttle({ default: { limit: 30, ttl: minutes(1) } })
   @Get('verification/cooldown')
-  @ApiResponses(emailVerificationResultSchema, {
+  @ApiResponses(emailVerificationCooldownSchema, {
     [HttpStatus.OK]: 'Amount of seconds left before retry',
   })
   @ApiAuth()

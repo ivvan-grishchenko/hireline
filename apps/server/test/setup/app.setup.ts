@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { TestingModuleBuilder } from '@nestjs/testing';
 
 import { DbConfig } from '@config/db.config';
+import { RedisConfig } from '@config/redis.config';
 import { Test } from '@nestjs/testing';
 import { inject } from 'vitest';
 
@@ -13,10 +14,13 @@ type ConfigureModule = (builder: TestingModuleBuilder) => TestingModuleBuilder;
 
 export const createTestApp = async (configure?: ConfigureModule): Promise<INestApplication> => {
   const databaseConfig = inject('databaseConfig');
+  const redisConfig = inject('redisConfig');
 
   let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(DbConfig.KEY)
-    .useValue(databaseConfig);
+    .useValue(databaseConfig)
+    .overrideProvider(RedisConfig.KEY)
+    .useValue(redisConfig);
 
   if (configure) builder = configure(builder);
 
