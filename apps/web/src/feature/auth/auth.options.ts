@@ -80,7 +80,7 @@ const signUpMutation = () => {
       // anonymous user and re-run route guards before heading to the index page.
       queryClient.clear();
       await router.invalidate();
-      await router.navigate({ to: "/" });
+      await router.navigate({ to: "/verify-email" });
     },
   });
 };

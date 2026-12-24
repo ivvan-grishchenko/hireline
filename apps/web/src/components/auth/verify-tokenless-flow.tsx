@@ -23,9 +23,11 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
 
   const resend = resendVerificationMutation();
 
-  const { secondsLeft, isPending: isCooldownPending } = useCooldown(
-    emailVerificationCooldownOptions,
-  );
+  const {
+    secondsLeft,
+    isError: isCooldownError,
+    isPending: isCooldownPending,
+  } = useCooldown(emailVerificationCooldownOptions);
 
   const handleOnClick = useCallback(() => {
     resend.mutate(undefined, {
@@ -72,16 +74,21 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
       </div>
       <Button
         className="w-full tabular-nums"
-        disabled={isCooldownPending || secondsLeft > 0}
+        disabled={isCooldownPending || isCooldownError || secondsLeft > 0}
         loading={resend.isPending}
         onClick={handleOnClick}
       >
         {resend.isPending
           ? "Sending verification email"
           : secondsLeft > 0
-            ? `Resend verification email in ${formatCountdown(secondsLeft)}s`
+            ? `Resend verification email in ${formatCountdown(secondsLeft)}`
             : "Resend verification email"}
       </Button>
+      {secondsLeft > 0 && (
+        <span aria-live="polite" className="sr-only" role="status">
+          You can resend in {formatCountdown(secondsLeft)}
+        </span>
+      )}
       <p className="text-muted-foreground text-sm">
         Didn't get it? Check spam or promotions, wait a minute, then resend.
       </p>

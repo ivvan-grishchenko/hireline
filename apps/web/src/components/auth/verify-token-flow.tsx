@@ -12,6 +12,7 @@ import {
   resendVerificationMutation,
 } from "@feature/auth/auth.options";
 import { formatCountdown, useCooldown } from "@hooks/use-cooldown";
+import { ApiError } from "@lib/request";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { AlertCircleIcon } from "lucide-react";
@@ -51,18 +52,30 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
     : verify.isError || !token
       ? "error"
       : "working";
+  // A 400 means the token itself is dead; anything else may succeed on a retry.
+  const isDeadTokenError =
+    verify.isError && verify.error instanceof ApiError && verify.error.status === 400;
+  const isTransientError = verify.isError && !isDeadTokenError;
 
   const resend = resendVerificationMutation();
 
-  // Cooldown/resend are authenticated: signed out there is nothing to count down.
-  const { secondsLeft, isPending: isCooldownPending } = useCooldown({
+  // Cooldown/resend are authenticated and only shown on the error state:
+  // signed out there is nothing to count down, and working/done never show it.
+  const {
+    secondsLeft,
+    isError: isCooldownError,
+    isPending: isCooldownPending,
+  } = useCooldown({
     ...emailVerificationCooldownOptions,
-    enabled: isSignedIn,
+    enabled: isSignedIn && status === "error",
   });
-  const isCoolingDown = status === "error" && secondsLeft > 0;
+  const isCoolingDown = status === "error" && !isTransientError && secondsLeft > 0;
   const isDisabled =
     status === "working" ||
-    (status === "error" && isSignedIn && (isCooldownPending || isCoolingDown || resend.isPending));
+    (status === "error" &&
+      !isTransientError &&
+      isSignedIn &&
+      (isCooldownPending || isCooldownError || isCoolingDown || resend.isPending));
   const isLoading = status === "working" || resend.isPending;
 
   const texts: Record<LatticeStatus, Texts> = useMemo(
@@ -77,15 +90,23 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
           : "Your email is confirmed.",
         title: "Email verified",
       },
-      error: {
-        bottomText: isSignedIn
-          ? "Resending sends a new link to your account email."
-          : "You're signed out. Sign in, then request a fresh verification link.",
-        buttonText: "Resend verification email",
-        description:
-          "That link can't be used anymore. Request a fresh one and we'll email it to you.",
-        title: "This link has expired",
-      },
+      error: isTransientError
+        ? {
+            bottomText: "You can try verifying with the same link again.",
+            buttonText: "Try verifying again",
+            description:
+              "Something went wrong while verifying your email. Please try again in a moment.",
+            title: "Couldn't verify your email",
+          }
+        : {
+            bottomText: isSignedIn
+              ? "Resending sends a new link to your account email."
+              : "You're signed out. Sign in, then request a fresh verification link.",
+            buttonText: "Resend verification email",
+            description:
+              "That link can't be used anymore. Request a fresh one and we'll email it to you.",
+            title: "This link has expired",
+          },
       working: {
         bottomText: "Don't close this tab - we'll bring you back to Hireline as soon as it's done.",
         buttonText: "Verifying...",
@@ -95,17 +116,23 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
         title: "Verifying your email...",
       },
     }),
-    [displayEmail, isSignedIn],
+    [displayEmail, isSignedIn, isTransientError],
   );
   const buttonLabel = resend.isPending
     ? "Sending verification email"
     : isCoolingDown
-      ? `Resend verification email in ${formatCountdown(secondsLeft)}s`
+      ? `Resend verification email in ${formatCountdown(secondsLeft)}`
       : texts[status].buttonText;
 
   const handleOnClick = useCallback(() => {
     if (verify.isSuccess) {
       void router.navigate({ to: isSignedIn ? "/" : "/sign-in" });
+      return;
+    }
+
+    if (isTransientError) {
+      // Intentional re-POST of the same token: the failure may be transient.
+      verifyEmail();
       return;
     }
 
@@ -115,7 +142,7 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
         void queryClient.invalidateQueries({ queryKey: emailVerificationCooldownOptions.queryKey });
       },
     });
-  }, [verify.isSuccess, isSignedIn, router, resend, queryClient]);
+  }, [verify.isSuccess, isSignedIn, isTransientError, verifyEmail, router, resend, queryClient]);
 
   useEffect(() => {
     if (!token) return;
@@ -126,20 +153,45 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
   return (
     <div className="flex flex-col items-start justify-start gap-5">
       <div className="flex w-full flex-col gap-3">
-        <Loader status={status} />
+        <Loader
+          status={status}
+          label="Verifying your email"
+          doneLabel="Verified"
+          errorLabel="Verification failed"
+        />
         <h2 className="text-foreground text-4xl font-bold">{texts[status].title}</h2>
         <p className="text-muted-foreground text-base">{texts[status].description}</p>
       </div>
       {verify.isError && (
         <Alert className="w-full" variant="destructive">
           <AlertCircleIcon />
-          <AlertTitle>Invalid or expired link.</AlertTitle>
+          <AlertTitle>
+            {isTransientError ? "Couldn't verify your email" : "Invalid or expired link."}
+          </AlertTitle>
           <AlertDescription>
-            {describeAuthError(verify.error, { verifyLinkExpiredMessage }).message}
+            {
+              describeAuthError(verify.error, isTransientError ? {} : { verifyLinkExpiredMessage })
+                .message
+            }
           </AlertDescription>
         </Alert>
       )}
-      {status === "error" && !isSignedIn ? (
+      {resend.isError && (
+        <Alert className="w-full" variant="destructive">
+          <AlertCircleIcon />
+          <AlertTitle>Couldn't resend the verification email</AlertTitle>
+          <AlertDescription>
+            {
+              describeAuthError(resend.error, {
+                conflictMessage: "This email address is already verified",
+                invalidCredentialsMessage:
+                  "You're signed out. Sign in, then request a fresh verification link.",
+              }).message
+            }
+          </AlertDescription>
+        </Alert>
+      )}
+      {status === "error" && !isTransientError && !isSignedIn ? (
         <Link to="/sign-in" className={buttonVariants({ className: "w-full" })}>
           Sign in to resend verification
         </Link>
@@ -152,6 +204,11 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
         >
           {buttonLabel}
         </Button>
+      )}
+      {isCoolingDown && (
+        <span aria-live="polite" className="sr-only" role="status">
+          You can resend in {formatCountdown(secondsLeft)}
+        </span>
       )}
       <p className="text-muted-foreground text-sm">{texts[status].bottomText}</p>
       <div className="flex w-full flex-row justify-center gap-2">

@@ -4,16 +4,16 @@ import { Skeleton as SkeletonUi } from "@components/ui/skeleton";
 import { meQueryOptions } from "@feature/auth/auth.options";
 import { ApiError } from "@lib/request";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { AlertCircleIcon } from "lucide-react";
 import { useCallback } from "react";
 
-import { Route } from "../../routes/_auth/verify-email";
 import { TokenFlow } from "./verify-token-flow";
 import { TokenlessFlow } from "./verify-tokenless-flow";
 
 const Skeleton = () => (
-  <div className="flex flex-col items-start justify-start gap-5">
+  <div aria-busy="true" className="flex flex-col items-start justify-start gap-5" role="status">
+    <span className="sr-only">Loading your account…</span>
     <div className="flex w-full flex-col gap-3">
       <SkeletonUi className="h-6 w-2/3" />
       <SkeletonUi className="h-4 w-full" />
@@ -25,9 +25,11 @@ const Skeleton = () => (
   </div>
 );
 
-export const VerifyEmail = () => {
-  const { token } = useSearch({ from: Route.id });
+interface VerifyEmailProps {
+  token?: string;
+}
 
+export const VerifyEmail = ({ token }: VerifyEmailProps) => {
   const me = useQuery(meQueryOptions);
   const isSignedIn = !!me.data?.email;
   const { refetch: refetchMe } = me;
@@ -66,6 +68,20 @@ export const VerifyEmail = () => {
         <Button variant="outline" onClick={handleRetry}>
           Try again
         </Button>
+      </div>
+    );
+  }
+
+  if (me.data.emailVerified) {
+    return (
+      <div className="flex flex-col items-start justify-start gap-5">
+        <div className="flex w-full flex-col gap-3">
+          <h2 className="text-foreground text-4xl font-bold">Email verified</h2>
+          <p className="text-muted-foreground text-base">{me.data.email} is confirmed.</p>
+        </div>
+        <Link to="/" className={buttonVariants({ className: "w-full" })}>
+          Continue to Hireline
+        </Link>
       </div>
     );
   }
