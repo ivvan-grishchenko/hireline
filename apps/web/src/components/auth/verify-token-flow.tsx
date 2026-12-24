@@ -18,6 +18,8 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { AlertCircleIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo } from "react";
 
+import { CooldownLiveRegion } from "./cooldown-live-region";
+
 interface TokenFlowProps {
   /** From /auth/me when a session exists; the verify result's email wins once it lands. */
   email?: string;
@@ -205,11 +207,7 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
           {buttonLabel}
         </Button>
       )}
-      {isCoolingDown && (
-        <span aria-live="polite" className="sr-only" role="status">
-          You can resend in {formatCountdown(secondsLeft)}
-        </span>
-      )}
+      {isCoolingDown && <CooldownLiveRegion secondsLeft={secondsLeft} />}
       <p className="text-muted-foreground text-sm">{texts[status].bottomText}</p>
       <div className="flex w-full flex-row justify-center gap-2">
         <p className="text-muted-foreground text-sm">Wrong inbox?</p>

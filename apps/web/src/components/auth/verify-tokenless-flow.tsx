@@ -14,6 +14,8 @@ import { Link } from "@tanstack/react-router";
 import { AlertCircleIcon, MailIcon } from "lucide-react";
 import { useCallback } from "react";
 
+import { CooldownLiveRegion } from "./cooldown-live-region";
+
 interface TokenlessFlowProps {
   email: string;
 }
@@ -84,11 +86,7 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
             ? `Resend verification email in ${formatCountdown(secondsLeft)}`
             : "Resend verification email"}
       </Button>
-      {secondsLeft > 0 && (
-        <span aria-live="polite" className="sr-only" role="status">
-          You can resend in {formatCountdown(secondsLeft)}
-        </span>
-      )}
+      <CooldownLiveRegion secondsLeft={secondsLeft} />
       <p className="text-muted-foreground text-sm">
         Didn't get it? Check spam or promotions, wait a minute, then resend.
       </p>
