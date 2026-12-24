@@ -32,7 +32,7 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import type { PerspectiveCubesProps } from "./perspective-cubes";
 
 type SceneOptions = Required<Omit<PerspectiveCubesProps, "className" | "variant">>;
-type TrailPoint = { x: number; z: number; age: number; distDelta: number };
+type TrailPoint = { age: number; distDelta: number; x: number; z: number };
 
 const MAX_TRAIL = 128;
 const CUBE_WIDTH = 0.72;

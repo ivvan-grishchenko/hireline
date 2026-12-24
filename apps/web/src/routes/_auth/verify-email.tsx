@@ -8,7 +8,7 @@ const searchSchema = z.object({
   token: z.string().optional(),
 });
 
-const rightContent: { title: string; description: string }[] = [
+const rightContent: { description: string; title: string }[] = [
   {
     description: "Only someone with access to this inbox can finish signing up",
     title: "Your account is protected",

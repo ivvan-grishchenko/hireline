@@ -8,14 +8,17 @@ type AuthFormState = {
 const noFieldErrors: Record<string, string> = {};
 
 type DescribeAuthErrorOptions = {
-  /** Message shown for a 400. Email verification uses this */
-  verifyLinkExpiredMessage?: string;
-  /** Whether a pending second-factor step should be reported by the form. */
-  mfaRequired?: boolean;
-  /** Message shown for a 401. Sign-in uses this; sign-up typically has no 401. */
-  invalidCredentialsMessage?: string;
   /** Message shown for a 409. Sign-up uses this to point at the email field. */
   conflictMessage?: string;
+
+  /** Message shown for a 401. Sign-in uses this; sign-up typically has no 401. */
+  invalidCredentialsMessage?: string;
+
+  /** Whether a pending second-factor step should be reported by the form. */
+  mfaRequired?: boolean;
+
+  /** Message shown for a 400. Email verification uses this */
+  verifyLinkExpiredMessage?: string;
 };
 
 /** Maps a mutation's error (and sign-in result) onto what an auth form displays. */

@@ -4,11 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 interface CooldownQuery {
-  queryKey: QueryKey;
-  /** Resolves to the seconds left until the action is allowed again. */
-  queryFn: (options: { signal: AbortSignal }) => Promise<{ retryAfter: number }>;
   /** False when the caller has no session yet: skip the (authenticated) query entirely. */
   enabled?: boolean;
+
+  /** Resolves to the seconds left until the action is allowed again. */
+  queryFn: (options: { signal: AbortSignal }) => Promise<{ retryAfter: number }>;
+
+  queryKey: QueryKey;
 }
 
 /**

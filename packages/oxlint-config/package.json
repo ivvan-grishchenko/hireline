@@ -12,8 +12,12 @@
     "lint:fix": "oxlint --fix .",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.76.0"
+  },
   "devDependencies": {
     "@hireline/typescript-config": "workspace:*",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
   }
 }

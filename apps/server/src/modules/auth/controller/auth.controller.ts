@@ -67,6 +67,7 @@ export class AuthController {
     return user;
   }
 
+  // oxlint-disable-next-line ts-js/member-ordering
   @Get('sessions')
   @ApiResponses(sessionListSchema, {
     [HttpStatus.OK]: 'Sessions still signed in for the current user',
@@ -188,6 +189,7 @@ export class AuthController {
     return user;
   }
 
+  // oxlint-disable-next-line ts-js/member-ordering
   @Public()
   @Throttle({
     account: { limit: 5, ttl: minutes(15) },

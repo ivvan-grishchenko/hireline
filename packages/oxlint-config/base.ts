@@ -1,7 +1,11 @@
+import { createRequire } from 'node:module';
 import { defineConfig } from 'oxlint';
+
+const require = createRequire(import.meta.url);
 
 export const baseConfig = defineConfig({
   categories: { correctness: 'error', perf: 'warn', suspicious: 'warn' },
+  jsPlugins: [{ name: 'ts-js', specifier: require.resolve('@typescript-eslint/eslint-plugin') }],
   options: {
     maxWarnings: 10,
     typeAware: true,
@@ -39,6 +43,58 @@ export const baseConfig = defineConfig({
       'error',
       'asc',
       { allowLineSeparatedGroups: true, caseSensitive: true, natural: false },
+    ],
+    'ts-js/member-ordering': [
+      'error',
+      {
+        default: {
+          memberTypes: [
+            'signature',
+            'public-instance-field',
+            'protected-instance-field',
+            'private-instance-field',
+            'public-static-field',
+            'protected-static-field',
+            'private-static-field',
+            'public-abstract-field',
+            'protected-abstract-field',
+            'field',
+            'public-constructor',
+            'protected-constructor',
+            'private-constructor',
+            'constructor',
+            'public-instance-get',
+            'protected-instance-get',
+            'private-instance-get',
+            'public-static-get',
+            'protected-static-get',
+            'private-static-get',
+            'public-abstract-get',
+            'protected-abstract-get',
+            'get',
+            'public-instance-set',
+            'protected-instance-set',
+            'private-instance-set',
+            'public-static-set',
+            'protected-static-set',
+            'private-static-set',
+            'public-abstract-set',
+            'protected-abstract-set',
+            'set',
+            'public-instance-method',
+            'protected-instance-method',
+            'private-instance-method',
+            'public-static-method',
+            'protected-static-method',
+            'private-static-method',
+            'public-abstract-method',
+            'protected-abstract-method',
+            'method',
+          ],
+
+          order: 'alphabetically',
+        },
+      },
     ],
     'typescript/consistent-return': 'off',
     'typescript/consistent-type-imports': [

@@ -62,6 +62,7 @@ export class EmailVerificationController {
 
   // The per-user backoff is the real limiter. This is only an IP-level backstop,
   // loosened so it doesn't trip before the backoff does.
+  // oxlint-disable-next-line ts-js/member-ordering
   @Throttle({ default: { limit: 10, ttl: minutes(15) } })
   @Post('verification')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -88,6 +89,7 @@ export class EmailVerificationController {
   }
 
   // The client reads this on mount/refresh to restore the countdown.
+  // oxlint-disable-next-line ts-js/member-ordering
   @Throttle({ default: { limit: 30, ttl: minutes(1) } })
   @Get('verification/cooldown')
   @ApiResponses(emailVerificationCooldownSchema, {

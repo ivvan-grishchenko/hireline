@@ -22,17 +22,17 @@ const latticeVariants = cva("inline-flex items-center", {
 });
 interface LatticeLoaderProps
   extends Omit<ComponentProps<"span">, "children">, VariantProps<typeof latticeVariants> {
-  status?: LatticeStatus;
-  label?: string;
   doneLabel?: string;
-  errorLabel?: string;
-  pattern?: LatticePatternName | LatticePattern;
-  grid?: LatticeGrid;
-  shape?: "round" | "square";
-  step?: number;
-  glow?: boolean;
-  showTimer?: boolean;
   elapsed?: number;
+  errorLabel?: string;
+  glow?: boolean;
+  grid?: LatticeGrid;
+  label?: string;
+  pattern?: LatticePatternName | LatticePattern;
+  shape?: "round" | "square";
+  showTimer?: boolean;
+  status?: LatticeStatus;
+  step?: number;
 }
 
 const GLOW = "shadow-[0_0_calc(var(--ll-cell)*1.2)_calc(var(--ll-cell)*0.12)_currentColor]";

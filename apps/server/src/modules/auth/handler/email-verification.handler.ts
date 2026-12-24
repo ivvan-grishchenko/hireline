@@ -22,11 +22,11 @@ export class EmailVerificationMailer extends EmailVerificationHandler {
     registry.registerHandler('emailVerification', this);
   }
 
-  async send(link: EmailVerificationLink) {
-    await this.mailer.send(VerifyEmailMail, { data: link, to: link.email });
-  }
-
   markVerified(userId: string, email: string) {
     return this.userRepository.markEmailVerified(userId, email);
+  }
+
+  async send(link: EmailVerificationLink) {
+    await this.mailer.send(VerifyEmailMail, { data: link, to: link.email });
   }
 }

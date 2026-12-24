@@ -25,14 +25,14 @@ export class MagicLinkAuthStore implements MagicLinkStore {
     storage.registerSource({ magicLinks: this });
   }
 
-  async saveMagicLink(record: MagicLinkRecord): Promise<void> {
-    await this.db.insert(magicLinks).values(record);
-    await this.storeService.trim(magicLinks, record.createdAt);
-  }
-
   async consumeMagicLink(id: string): Promise<MagicLinkRecord | undefined> {
     // DELETE … RETURNING: of two requests with the same link, one gets the row.
     const [row] = await this.db.delete(magicLinks).where(eq(magicLinks.id, id)).returning();
     return row && withoutNulls(row);
+  }
+
+  async saveMagicLink(record: MagicLinkRecord): Promise<void> {
+    await this.db.insert(magicLinks).values(record);
+    await this.storeService.trim(magicLinks, record.createdAt);
   }
 }

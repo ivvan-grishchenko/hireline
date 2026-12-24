@@ -67,6 +67,7 @@ export class OidcController {
   }
 
   // Where Google sends the browser back.
+  // oxlint-disable-next-line ts-js/member-ordering
   @Get(':provider/callback')
   @Redirect()
   @ApiOperation({

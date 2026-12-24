@@ -26,7 +26,7 @@ const emailVerificationResultSchema = z
 
 const emailVerificationCooldownSchema = z
   .object({
-    retryAfter: z.number().meta({
+    retryAfter: z.number().int().nonnegative().meta({
       description:
         'Amount of seconds left before retrying to request email verification link again',
     }),

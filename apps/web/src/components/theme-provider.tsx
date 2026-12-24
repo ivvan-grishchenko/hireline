@@ -12,8 +12,8 @@ type ThemeProviderProps = {
 };
 
 type ThemeProviderState = {
-  theme: Theme;
   setTheme: (theme: Theme) => void;
+  theme: Theme;
 };
 
 // JSON.stringify does not escape `<`, so a value containing `</script>`

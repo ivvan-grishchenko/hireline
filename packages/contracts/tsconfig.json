@@ -2,8 +2,9 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@hireline/typescript-config/base.json",
   "compilerOptions": {
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "rootDir": "./src"
   },
-  "include": ["src", "oxlint.config.ts"],
+  "include": ["src"],
   "exclude": ["node_modules", "dist", ".turbo", "test"]
 }

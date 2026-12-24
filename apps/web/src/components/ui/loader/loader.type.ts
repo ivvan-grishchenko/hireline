@@ -4,9 +4,9 @@ type LatticeStatus = "working" | "done" | "error";
 
 interface LatticePattern {
   cells: (number | null)[];
+  lit?: LatticeLit;
   loop?: number;
   scale?: number;
-  lit?: LatticeLit;
 }
 
 type ResolvedPattern = Required<LatticePattern>;
