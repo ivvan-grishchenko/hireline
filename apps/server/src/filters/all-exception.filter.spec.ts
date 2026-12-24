@@ -384,6 +384,25 @@ describe('AllExceptionFilter', () => {
       expect(setHeader).toHaveBeenCalledWith('Retry-After', '42');
     });
 
+    it('should carry retryAfter 0 from a cooldown exception into the body and header', () => {
+      const setHeader = vi.fn<(name: string, value: string) => void>();
+      const cooldownResponse = { sent: false, setHeader };
+
+      catchException(new CooldownException(0), createHost(request, cooldownResponse));
+
+      const body = getResponseBody(httpAdapter);
+
+      expect(body).toEqual({
+        errorCode: 'TOO_MANY_REQUESTS',
+        message: 'Please wait before trying again',
+        path: PATH,
+        retryAfter: 0,
+        statusCode: HttpStatus.TOO_MANY_REQUESTS,
+        timestamp: NOW_ISO,
+      });
+      expect(setHeader).toHaveBeenCalledWith('Retry-After', '0');
+    });
+
     it('should omit retryAfter when the exception does not declare a valid one', () => {
       catchException(new BadRequestException({ message: 'bad', retryAfter: -1 }), host);
 

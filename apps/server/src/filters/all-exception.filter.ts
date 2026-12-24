@@ -37,10 +37,11 @@ export class AllExceptionFilter implements ExceptionFilter {
       statusCode: httpStatus,
       timestamp: new Date().toISOString(),
       ...(details.length && { details }),
-      ...(retryAfter && { retryAfter }),
+      ...(retryAfter !== undefined && { retryAfter }),
     };
 
-    if (retryAfter) ctx.getResponse<Response>().setHeader('Retry-After', String(retryAfter));
+    if (retryAfter !== undefined)
+      ctx.getResponse<Response>().setHeader('Retry-After', String(retryAfter));
 
     this.logger.log(responseBody);
 
