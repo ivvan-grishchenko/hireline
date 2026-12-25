@@ -29,7 +29,12 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
     secondsLeft,
     isError: isCooldownError,
     isPending: isCooldownPending,
+    refetch: refetchCooldown,
   } = useCooldown(emailVerificationCooldownOptions);
+
+  const handleRetryCooldown = useCallback(() => {
+    refetchCooldown();
+  }, [refetchCooldown]);
 
   const handleOnClick = useCallback(() => {
     resend.mutate(undefined, {
@@ -59,6 +64,18 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
                 conflictMessage: "This email address is already verified",
               }).message
             }
+          </AlertDescription>
+        </Alert>
+      )}
+      {isCooldownError && (
+        <Alert className="w-full" variant="destructive">
+          <AlertCircleIcon />
+          <AlertTitle>Couldn't check when you can resend</AlertTitle>
+          <AlertDescription>
+            Resend is paused until we can reach the server.
+            <Button className="ml-2" size="sm" variant="outline" onClick={handleRetryCooldown}>
+              Retry
+            </Button>
           </AlertDescription>
         </Alert>
       )}

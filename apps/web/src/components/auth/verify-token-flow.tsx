@@ -16,7 +16,7 @@ import { ApiError } from "@lib/request";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { AlertCircleIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { CooldownLiveRegion } from "./cooldown-live-region";
 
@@ -67,10 +67,16 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
     secondsLeft,
     isError: isCooldownError,
     isPending: isCooldownPending,
+    refetch: refetchCooldown,
   } = useCooldown({
     ...emailVerificationCooldownOptions,
     enabled: isSignedIn && status === "error",
   });
+
+  const handleRetryCooldown = useCallback(() => {
+    refetchCooldown();
+  }, [refetchCooldown]);
+
   const isCoolingDown = status === "error" && !isTransientError && secondsLeft > 0;
   const isDisabled =
     status === "working" ||
@@ -146,9 +152,15 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
     });
   }, [verify.isSuccess, isSignedIn, isTransientError, verifyEmail, router, resend, queryClient]);
 
-  useEffect(() => {
-    if (!token) return;
+  // The token is single-use and burned by the first POST: fire at most once per
+  // token however often this remounts/re-renders. The click handler's retry
+  // after a transient failure goes through handleOnClick, not this effect.
+  const startedForToken = useRef<string | undefined>(undefined);
 
+  useEffect(() => {
+    if (!token || startedForToken.current === token) return;
+
+    startedForToken.current = token;
     verifyEmail();
   }, [token, verifyEmail]);
 
@@ -205,6 +217,11 @@ const TokenFlow: FC<TokenFlowProps> = ({ email, token, isSignedIn }) => {
           onClick={handleOnClick}
         >
           {buttonLabel}
+        </Button>
+      )}
+      {isCooldownError && status === "error" && !isTransientError && isSignedIn && (
+        <Button className="w-full" variant="outline" onClick={handleRetryCooldown}>
+          Retry checking resend timing
         </Button>
       )}
       {isCoolingDown && <CooldownLiveRegion secondsLeft={secondsLeft} />}

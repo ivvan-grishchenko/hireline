@@ -120,6 +120,24 @@ describe('CooldownService against real Redis (e2e)', () => {
     });
   });
 
+  it('a stale release does not cancel a later attempt’s cooldown', async () => {
+    const subject = faker.string.uuid();
+    const key = keyFor('email-verification-resend', subject);
+
+    await expect(unit.acquire(subject)).resolves.toBe(true);
+    const stale = await stateOf('email-verification-resend', subject);
+
+    // The first attempt’s action hangs past its cooldown; a second attempt legitimately acquires.
+    await cache.set(key, { count: 1, until: Date.now() - 1 }, 86_400_000);
+    await expect(unit.acquire(subject)).resolves.toBe(true);
+
+    // The first attempt finally fails and gives its attempt back — bound to its own token.
+    await unit.release(subject, stale?.until);
+    await expect(unit.acquire(subject)).resolves.toBe(false);
+
+    expect(await stateOf('email-verification-resend', subject)).toMatchObject({ count: 2 });
+  });
+
   it('run throws a CooldownException with the seconds left while cooling down', async () => {
     const subject = faker.string.uuid();
     await unit.acquire(subject);

@@ -143,7 +143,16 @@ describe('CooldownService', () => {
       await unit.release('subject');
 
       expect(harness.client.eval).toHaveBeenCalledWith(RELEASE_SCRIPT, {
-        arguments: [String(NOW_MS), '60000'],
+        arguments: [String(NOW_MS), '60000', '0'],
+        keys: ['cooldown:test:subject'],
+      });
+    });
+
+    it('passes the acquired until token so a stale release no-ops in the script', async () => {
+      await unit.release('subject', NOW_MS + 60_000);
+
+      expect(harness.client.eval).toHaveBeenCalledWith(RELEASE_SCRIPT, {
+        arguments: [String(NOW_MS), '60000', String(NOW_MS + 60_000)],
         keys: ['cooldown:test:subject'],
       });
     });
@@ -210,9 +219,22 @@ describe('CooldownService', () => {
       ).rejects.toBe(failure);
 
       expect(harness.client.eval).toHaveBeenLastCalledWith(RELEASE_SCRIPT, {
-        arguments: [String(NOW_MS), '60000'],
+        arguments: [String(NOW_MS), '60000', '1'],
         keys: ['cooldown:test:subject'],
       });
+    });
+
+    it('rethrows the action error even when releasing the attempt fails', async () => {
+      const failure = new Error('send failed');
+      const releaseFailure = new Error('redis gone');
+
+      harness.client.eval.mockReturnValueOnce(1).mockRejectedValueOnce(releaseFailure);
+
+      await expect(
+        unit.run('subject', async (): Promise<string> => {
+          throw failure;
+        }),
+      ).rejects.toBe(failure);
     });
   });
 });

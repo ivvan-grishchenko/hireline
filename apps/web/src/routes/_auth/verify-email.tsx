@@ -7,7 +7,7 @@ import { ApiError } from "@lib/request";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { AlertCircleIcon, CircleCheckIcon } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
 const searchSchema = z.object({
@@ -57,7 +57,18 @@ const RightContent = () => (
 );
 
 const VerifyEmailRoute = () => {
-  const { token } = Route.useSearch();
+  const { token: searchToken } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  // Keep the token the page was opened with even after it is stripped from the
+  // URL below, so verification is not interrupted by the search change.
+  const [token] = useState(() => searchToken);
+
+  useEffect(() => {
+    if (!searchToken) return;
+
+    void navigate({ replace: true, search: {} });
+  }, [searchToken, navigate]);
 
   return <VerifyEmail token={token} />;
 };
@@ -66,11 +77,9 @@ const VerifyEmailErrorComponent = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const handleRetry = useCallback(() => {
-    void (async () => {
-      await queryClient.invalidateQueries({ queryKey: meQueryOptions.queryKey });
-      await router.invalidate();
-    })();
+  const handleRetry = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: meQueryOptions.queryKey });
+    await router.invalidate();
   }, [queryClient, router]);
 
   return (
@@ -94,7 +103,7 @@ export const Route = createFileRoute("/_auth/verify-email")({
   errorComponent: VerifyEmailErrorComponent,
   loader: async ({ context }) => {
     try {
-      await context.queryClient.ensureQueryData(meQueryOptions);
+      await context.queryClient.query(meQueryOptions);
     } catch (error) {
       // A 401 is the normal signed-out state the component renders; anything
       // else is a real load failure and belongs in the errorComponent.

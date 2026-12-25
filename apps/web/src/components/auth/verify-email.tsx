@@ -6,6 +6,7 @@ import { ApiError } from "@lib/request";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AlertCircleIcon } from "lucide-react";
+import type { FC } from "react";
 import { useCallback } from "react";
 
 import { TokenFlow } from "./verify-token-flow";
@@ -29,12 +30,12 @@ interface VerifyEmailProps {
   token?: string;
 }
 
-export const VerifyEmail = ({ token }: VerifyEmailProps) => {
+export const VerifyEmail: FC<VerifyEmailProps> = ({ token }) => {
   const me = useQuery(meQueryOptions);
   const isSignedIn = !!me.data?.email;
   const { refetch: refetchMe } = me;
 
-  const handleRetry = useCallback(() => void refetchMe(), [refetchMe]);
+  const handleRetry = useCallback(async () => await refetchMe(), [refetchMe]);
 
   if (token) return <TokenFlow email={me.data?.email} isSignedIn={isSignedIn} token={token} />;
 

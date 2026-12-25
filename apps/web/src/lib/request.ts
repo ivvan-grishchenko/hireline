@@ -16,7 +16,7 @@ class ApiError extends Error {
     public readonly data: unknown,
   ) {
     super(exception?.message ?? `Request failed with status ${status}`);
-    this.name = ApiError.prototype.name;
+    this.name = "ApiError";
   }
 
   get details(): ExceptionDetail[] {

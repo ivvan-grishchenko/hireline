@@ -15,15 +15,20 @@ if raw then
 end
 local delay = math.min(tonumber(ARGV[2]) * tonumber(ARGV[4]) ^ count, tonumber(ARGV[3]))
 local expires = now + tonumber(ARGV[5])
+local until = now + delay
 redis.call('SET', KEYS[1],
-  cjson.encode({ value = { count = count + 1, ['until'] = now + delay }, expires = expires }),
+  cjson.encode({ value = { count = count + 1, ['until'] = until }, expires = expires }),
   'PX', ARGV[5])
-return 1`;
+return until`;
 
 const RELEASE_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 1 end
 local state = cjson.decode(raw).value
+-- ARGV[3] is the until of the attempt being released (0 = unconditional).
+-- A slow attempt that failed late must not cancel a later attempt's cooldown.
+local expected = tonumber(ARGV[3]) or 0
+if expected ~= 0 and (not state or tonumber(state['until']) ~= expected) then return 0 end
 local count = state and tonumber(state['count']) or 0
 if count <= 1 then
   redis.call('DEL', KEYS[1])

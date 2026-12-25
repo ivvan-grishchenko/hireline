@@ -3,6 +3,7 @@ import type { Cache } from 'cache-manager';
 
 import { CooldownException } from '@exception/cooldown.exception';
 import KeyvRedis from '@keyv/redis';
+import { Logger } from '@nestjs/common';
 
 import type { ICooldownService } from './cooldown.service.interface';
 import type { CooldownPolicy, CooldownState } from './cooldown.type';
@@ -10,6 +11,7 @@ import type { CooldownPolicy, CooldownState } from './cooldown.type';
 import { ACQUIRE_SCRIPT, RELEASE_SCRIPT } from './cooldown.constant';
 
 export abstract class CooldownService implements ICooldownService {
+  private readonly logger = new Logger(CooldownService.name);
   private readonly store: KeyvRedis<unknown>;
   protected abstract readonly policy: CooldownPolicy;
 
@@ -24,6 +26,52 @@ export abstract class CooldownService implements ICooldownService {
   }
 
   async acquire(subject: string): Promise<boolean> {
+    const attempt = await this.acquireAttempt(subject);
+
+    return attempt > 0;
+  }
+
+  async release(subject: string, acquiredUntil?: number): Promise<void> {
+    // 0 = unconditional (see RELEASE_SCRIPT); a real `until` is epoch ms, never 0.
+    await this.runScript(RELEASE_SCRIPT, subject, [
+      Date.now(),
+      this.policy.resetMs,
+      acquiredUntil ?? 0,
+    ]);
+  }
+
+  async remaining(subject: string): Promise<number> {
+    const { until } = await this.read(subject);
+
+    return Math.ceil(Math.max(0, until - Date.now()) / 1_000);
+  }
+
+  async run<T>(subject: string, action: () => Promise<T>): Promise<T> {
+    const acquiredUntil = await this.acquireAttempt(subject);
+
+    // max(1): the cooldown may have just expired between the two reads
+    if (!acquiredUntil) throw new CooldownException(Math.max(1, await this.remaining(subject)));
+
+    try {
+      return await action();
+    } catch (error) {
+      await this.release(subject, acquiredUntil).catch((releaseError) =>
+        // The action's failure is the one to surface; a failed release only
+        // means the cooldown stands, so log it instead of masking the original.
+        this.logger.error(`Failed to release cooldown for ${subject}`, releaseError),
+      );
+
+      throw error;
+    }
+  }
+
+  /** Hook: canonicalize the subject before it is used in a key (e.g. lowercase an email). */
+  protected normalizeSubject(subject: string): string {
+    return subject;
+  }
+
+  /** Runs the acquire script; returns the attempt's `until` token, or 0 when refused. */
+  private async acquireAttempt(subject: string): Promise<number> {
     const { baseMs, factor = 2, maxMs, resetMs } = this.policy;
 
     const result = await this.runScript(ACQUIRE_SCRIPT, subject, [
@@ -34,36 +82,7 @@ export abstract class CooldownService implements ICooldownService {
       resetMs,
     ]);
 
-    return result === 1;
-  }
-
-  async release(subject: string): Promise<void> {
-    await this.runScript(RELEASE_SCRIPT, subject, [Date.now(), this.policy.resetMs]);
-  }
-
-  async remaining(subject: string): Promise<number> {
-    const { until } = await this.read(subject);
-
-    return Math.ceil(Math.max(0, until - Date.now()) / 1_000);
-  }
-
-  async run<T>(subject: string, action: () => Promise<T>): Promise<T> {
-    const acquired = await this.acquire(subject);
-
-    // max(1): the cooldown may have just expired between the two reads
-    if (!acquired) throw new CooldownException(Math.max(1, await this.remaining(subject)));
-
-    try {
-      return await action();
-    } catch (error) {
-      await this.release(subject);
-      throw error;
-    }
-  }
-
-  /** Hook: canonicalize the subject before it is used in a key (e.g. lowercase an email). */
-  protected normalizeSubject(subject: string): string {
-    return subject;
+    return typeof result === 'number' ? result : 0;
   }
 
   private key(subject: string): string {
