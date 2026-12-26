@@ -1,4 +1,5 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
+import { Spinner } from '@components/ui/spinner';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { cn } from 'cn';
 
@@ -43,14 +44,21 @@ const Button = ({
   className,
   variant = 'default',
   size = 'default',
+  disabled,
+  loading = false,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) => {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { loading?: boolean }) => {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ className, size, variant }))}
+      disabled={disabled || loading}
       {...props}
-    />
+    >
+      {loading && <Spinner data-icon="inline-start" />}
+      {children}
+    </ButtonPrimitive>
   );
 };
 

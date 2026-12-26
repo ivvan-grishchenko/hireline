@@ -25,13 +25,6 @@ export class OidcAuthStore implements OidcStateStore {
     storage.registerSource({ oidcStates: this });
   }
 
-  async saveOidcState({ link, ...login }: OidcTransaction): Promise<void> {
-    await this.db
-      .insert(oidcLogins)
-      .values({ ...login, linkSessionId: link?.sessionId, linkUserId: link?.userId });
-    await this.storeService.trim(oidcLogins, login.createdAt);
-  }
-
   async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
     const [row] = await this.db.delete(oidcLogins).where(eq(oidcLogins.state, state)).returning();
 
@@ -42,5 +35,12 @@ export class OidcAuthStore implements OidcStateStore {
     return linkUserId && linkSessionId
       ? { ...login, link: { sessionId: linkSessionId, userId: linkUserId } }
       : login;
+  }
+
+  async saveOidcState({ link, ...login }: OidcTransaction): Promise<void> {
+    await this.db
+      .insert(oidcLogins)
+      .values({ ...login, linkSessionId: link?.sessionId, linkUserId: link?.userId });
+    await this.storeService.trim(oidcLogins, login.createdAt);
   }
 }

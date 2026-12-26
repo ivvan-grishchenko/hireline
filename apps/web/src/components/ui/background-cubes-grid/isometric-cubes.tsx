@@ -8,32 +8,32 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createIsometricScene } from './create-isometric-scene';
 
 type IsometricCubesProps = {
-  variant?: 'isometric';
-  className?: string;
+  /** Wave height, in tiles. */
+  amplitude?: number;
   /** On-screen width of one tile, in CSS pixels. */
   cellSize?: number;
+  className?: string;
+  /** Fraction of wave energy kept per second, from 0 to 1. Lower values settle faster. */
+  damping?: number;
   /** Seam between cubes, as a fraction of a tile. */
   gap?: number;
-  /** Top face color. */
-  topColor?: string;
+  /** Glow strength. Use 0 to turn it off. */
+  glow?: number;
+  /** Color of the light that follows the ripple. */
+  glowColor?: string;
+  /** Seconds the grid stays flat and still before random ripples start. */
+  idleDelay?: number;
+  /** Drop random ripples when the pointer stops. */
+  idleRipples?: boolean;
   /** Left side face color. */
   leftColor?: string;
   /** Right side face color. */
   rightColor?: string;
-  /** Wave height, in tiles. */
-  amplitude?: number;
   /** Wave speed, in tiles per second. */
   speed?: number;
-  /** Fraction of wave energy kept per second, from 0 to 1. Lower values settle faster. */
-  damping?: number;
-  /** Drop random ripples when the pointer stops. */
-  idleRipples?: boolean;
-  /** Seconds the grid stays flat and still before random ripples start. */
-  idleDelay?: number;
-  /** Color of the light that follows the ripple. */
-  glowColor?: string;
-  /** Glow strength. Use 0 to turn it off. */
-  glow?: number;
+  /** Top face color. */
+  topColor?: string;
+  variant?: 'isometric';
 };
 
 // Isometric variant: a flat field of cubes that ripples under the pointer.

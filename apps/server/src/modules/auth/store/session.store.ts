@@ -23,14 +23,6 @@ export class SessionAuthStore implements SessionStore {
     await this.db.delete(sessions).where(lte(sessions.expiresAt, record.createdAt));
   }
 
-  async touchSession(id: string, lastActiveAt: Date): Promise<void> {
-    // Conditional: a session deleted by a sign-out stays deleted.
-    await this.db
-      .update(sessions)
-      .set({ lastActiveAt })
-      .where(and(eq(sessions.id, id), lt(sessions.lastActiveAt, lastActiveAt)));
-  }
-
   // Whether this call deleted it: of two rotations of a session, or a rotation and a sign-out, one wins.
   async deleteSession(id: string): Promise<boolean> {
     const deleted = await this.db
@@ -38,12 +30,6 @@ export class SessionAuthStore implements SessionStore {
       .where(eq(sessions.id, id))
       .returning({ id: sessions.id });
     return deleted.length > 0;
-  }
-
-  async listUserSessions(userId: string): Promise<SessionRecord[]> {
-    const rows = await this.db.select().from(sessions).where(eq(sessions.userId, userId));
-
-    return rows.map(withoutNulls);
   }
 
   async deleteUserSessions(userId: string): Promise<void> {
@@ -54,5 +40,19 @@ export class SessionAuthStore implements SessionStore {
     const [row] = await this.db.select().from(sessions).where(eq(sessions.id, id));
 
     return row && withoutNulls(row);
+  }
+
+  async listUserSessions(userId: string): Promise<SessionRecord[]> {
+    const rows = await this.db.select().from(sessions).where(eq(sessions.userId, userId));
+
+    return rows.map(withoutNulls);
+  }
+
+  async touchSession(id: string, lastActiveAt: Date): Promise<void> {
+    // Conditional: a session deleted by a sign-out stays deleted.
+    await this.db
+      .update(sessions)
+      .set({ lastActiveAt })
+      .where(and(eq(sessions.id, id), lt(sessions.lastActiveAt, lastActiveAt)));
   }
 }

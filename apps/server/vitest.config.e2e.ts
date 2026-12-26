@@ -16,7 +16,7 @@ export default defineConfig({
   // added by `nest g library`. Requires Vite 8, which ships this option.
   resolve: { tsconfigPaths: true },
   test: {
-    globalSetup: ['test/setup/postgres.setup.ts'],
+    globalSetup: ['test/setup/postgres.setup.ts', 'test/setup/redis.setup.ts'],
     globals: true,
     hookTimeout: 60_000, // container startup can be slow on first pull
     include: ['test/**/*.e2e-spec.ts'],

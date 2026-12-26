@@ -28,9 +28,14 @@ export class RefreshTokenAuthStore implements RefreshTokenStore {
     return withoutNulls(token);
   }
 
-  async saveRefreshToken(record: RefreshTokenRecord): Promise<void> {
-    await this.db.insert(refreshTokens).values(record);
-    await this.db.delete(refreshTokens).where(lte(refreshTokens.familyExpiresAt, record.createdAt));
+  async isRefreshTokenFamilyRevoked(familyId: string): Promise<boolean> {
+    const revoked = await this.db
+      .select({ id: refreshTokens.id })
+      .from(refreshTokens)
+      .where(and(eq(refreshTokens.familyId, familyId), eq(refreshTokens.revoked, true)))
+      .limit(1);
+
+    return revoked.length > 0;
   }
 
   async markRefreshTokenUsed(id: string, at: Date): Promise<boolean> {
@@ -51,20 +56,15 @@ export class RefreshTokenAuthStore implements RefreshTokenStore {
       .where(eq(refreshTokens.familyId, familyId));
   }
 
-  async isRefreshTokenFamilyRevoked(familyId: string): Promise<boolean> {
-    const revoked = await this.db
-      .select({ id: refreshTokens.id })
-      .from(refreshTokens)
-      .where(and(eq(refreshTokens.familyId, familyId), eq(refreshTokens.revoked, true)))
-      .limit(1);
-
-    return revoked.length > 0;
-  }
-
   async revokeUserRefreshTokens(userId: string): Promise<void> {
     await this.db
       .update(refreshTokens)
       .set({ revoked: true })
       .where(eq(refreshTokens.userId, userId));
+  }
+
+  async saveRefreshToken(record: RefreshTokenRecord): Promise<void> {
+    await this.db.insert(refreshTokens).values(record);
+    await this.db.delete(refreshTokens).where(lte(refreshTokens.familyExpiresAt, record.createdAt));
   }
 }

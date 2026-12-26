@@ -22,10 +22,6 @@ export class MagicLinkMailer extends MagicLinkHandler {
     registry.registerHandler('magicLink', this);
   }
 
-  async send(link: MagicLink) {
-    await this.mailer.send(MagicLinkMail, { data: link, to: link.email });
-  }
-
   // Runs when the link is used, which proves the address. The account returned
   // carries its stored `email`, and signs in only if the link went to that address.
   async resolveUser(email: string) {
@@ -40,5 +36,9 @@ export class MagicLinkMailer extends MagicLinkHandler {
       throw new ForbiddenException('Sign in with your password, or reset it');
 
     return user;
+  }
+
+  async send(link: MagicLink) {
+    await this.mailer.send(MagicLinkMail, { data: link, to: link.email });
   }
 }

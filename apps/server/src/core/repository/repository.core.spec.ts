@@ -18,8 +18,8 @@ class TestRepository extends RepositoryCore<typeof users, 'users'> {
 type AnyMock = Mock<(...args: unknown[]) => unknown>;
 
 type MockDb = {
-  db: Database;
   countMock: AnyMock;
+  db: Database;
   deleteMock: AnyMock;
   deleteWhere: AnyMock;
   findFirst: AnyMock;

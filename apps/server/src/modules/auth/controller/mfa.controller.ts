@@ -85,6 +85,7 @@ export class MfaController {
   // The first code proves the authenticator works, and that this browser has
   // it: the session passes the second factor from here on, under a new cookie.
   // Recovery codes are shown once.
+  // oxlint-disable-next-line ts-js/member-ordering
   @Post('confirm')
   @HttpCode(HttpStatus.OK)
   @ApiResponses(mfaConfirmationResultSchema, {
@@ -170,6 +171,7 @@ export class MfaController {
 
   // Takes a verified session and a fresh code: a session left signed in on a
   // shared computer isn't enough.
+  // oxlint-disable-next-line ts-js/member-ordering
   @Authenticate({ mfa: true })
   @Post('disable')
   @HttpCode(HttpStatus.NO_CONTENT)

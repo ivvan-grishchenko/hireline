@@ -16,15 +16,15 @@ class ApiError extends Error {
     public readonly data: unknown,
   ) {
     super(exception?.message ?? `Request failed with status ${status}`);
-    this.name = ApiError.prototype.name;
-  }
-
-  get errorCode(): string | undefined {
-    return this.exception?.errorCode;
+    this.name = 'ApiError';
   }
 
   get details(): ExceptionDetail[] {
     return this.exception?.details ?? [];
+  }
+
+  get errorCode(): string | undefined {
+    return this.exception?.errorCode;
   }
 
   /** First message per field path, e.g. { email: "Invalid email address", "address.street": "..." } */
@@ -52,9 +52,9 @@ const forwardHeaders = createIsomorphicFn()
 type Params = Record<string, string | number | boolean | null | undefined>;
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 interface RequestOptions extends Omit<RequestInit, 'body' | 'method' | 'headers'> {
-  params?: Params; // query string
   body?: unknown; // plain objects are JSON-encoded, FormData is passed through
   headers?: Record<string, string>;
+  params?: Params; // query string
 }
 
 const buildUrl = (path: string, params?: Params): string => {
@@ -89,9 +89,21 @@ const request = async <T>(
     method,
   });
 
-  // fetch doesn't reject on 4xx/5xx, so parse first and throw ourselves
+  // fetch doesn't reject on 4xx/5xx, so parse first and throw ourselves.
+  // Read as text first: empty-body successes (204, or a 202 with no payload)
+  // must not reach res.json(), which throws on an empty string.
   const isJson = res.headers.get('content-type')?.includes('application/json');
-  const data = res.status === 204 ? undefined : isJson ? await res.json() : await res.text();
+  const text = res.status === 204 ? '' : await res.text();
+
+  let data: unknown = text ? text : undefined;
+
+  if (text && isJson) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
 
   if (!res.ok) {
     const parsed = exceptionSchema.safeParse(data);

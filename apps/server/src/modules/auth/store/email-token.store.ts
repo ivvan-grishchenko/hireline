@@ -25,11 +25,6 @@ export class EmailTokenAuthStore implements EmailTokenStore {
     storage.registerSource({ emailTokens: this });
   }
 
-  async saveEmailToken(record: EmailTokenRecord): Promise<void> {
-    await this.db.insert(emailTokens).values(record);
-    await this.storeService.trim(emailTokens, record.createdAt);
-  }
-
   async consumeEmailToken(
     id: string,
     purpose: EmailTokenPurpose,
@@ -46,5 +41,10 @@ export class EmailTokenAuthStore implements EmailTokenStore {
     await this.db
       .delete(emailTokens)
       .where(and(eq(emailTokens.userId, userId), eq(emailTokens.purpose, purpose)));
+  }
+
+  async saveEmailToken(record: EmailTokenRecord): Promise<void> {
+    await this.db.insert(emailTokens).values(record);
+    await this.storeService.trim(emailTokens, record.createdAt);
   }
 }
