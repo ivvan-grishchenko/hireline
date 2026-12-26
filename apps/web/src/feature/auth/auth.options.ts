@@ -1,12 +1,24 @@
 import type { SignInDto, SignInResultDto, SignUpDto } from '@hireline/contracts/auth';
 import type { User } from '@hireline/contracts/user';
+import type { CooldownQuery } from '@hooks/use-cooldown';
 
 import { endpoints } from '@constants/endpoints';
 import { signInSchema, signUpSchema } from '@hireline/contracts/auth';
 import { api } from '@lib/request';
 import { formOptions } from '@tanstack/react-form-start';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
+
+import { getEmailVerificationCooldown, getMe } from './auth.function';
+
+const meQueryOptions = queryOptions({
+  queryFn: ({ signal }) => getMe({ signal }),
+  queryKey: ['me'],
+});
+const emailVerificationCooldownOptions: CooldownQuery = {
+  queryFn: ({ signal }) => getEmailVerificationCooldown({ signal }),
+  queryKey: ['cooldown', 'email-verification'],
+};
 
 const signInFormOpts = formOptions({
   defaultValues: {
@@ -68,8 +80,14 @@ const signUpMutation = () => {
       // anonymous user and re-run route guards before heading to the index page.
       queryClient.clear();
       await router.invalidate();
-      await router.navigate({ to: '/' });
+      await router.navigate({ to: '/verify-email' });
     },
+  });
+};
+
+const resendVerificationMutation = () => {
+  return useMutation({
+    mutationFn: () => api.post<void>(endpoints.auth.emailVerification.resend),
   });
 };
 
@@ -86,10 +104,13 @@ const forgotPasswordMutation = () => {
 };
 
 export {
+  meQueryOptions,
+  emailVerificationCooldownOptions,
   signInFormOpts,
   signUpFormOpts,
   forgotPasswordOpts,
   signInMutation,
   signUpMutation,
+  resendVerificationMutation,
   forgotPasswordMutation,
 };

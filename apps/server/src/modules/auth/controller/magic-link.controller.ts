@@ -47,6 +47,7 @@ export class MagicLinkController {
   }
 
   // Called by the page the link opens, which POSTs the token from its URL.
+  // oxlint-disable-next-line ts-js/member-ordering
   @Throttle({
     account: { limit: 3, ttl: minutes(15) },
     default: { limit: 10, ttl: minutes(15) },

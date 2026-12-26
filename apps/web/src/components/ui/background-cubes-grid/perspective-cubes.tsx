@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, FC } from 'react';
 
 import { useResolvedColors } from '@hooks/use-resolved-colors';
 import { cn } from 'cn';
@@ -8,30 +8,30 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createPerspectiveScene } from './create-perspective-scene';
 
 type PerspectiveCubesProps = {
-  variant: 'perspective';
-  className?: string;
-  /** Number of cubes per side. */
-  gridSize?: number;
-  /** Space between cubes, in world units. */
-  gap?: number;
-  /** Cube color at rest. */
-  baseColor?: string;
-  /** Color of the wave crests. */
-  waveColor?: string;
-  /** Scene background and fog color. */
-  backgroundColor?: string;
-  /** Amount of light the crests emit. */
-  glow?: number;
   /** Wave height. */
   amplitude?: number;
-  /** Camera tilt from top-down, in radians. */
-  tilt?: number;
+  /** Scene background and fog color. */
+  backgroundColor?: string;
+  /** Cube color at rest. */
+  baseColor?: string;
+  className?: string;
+  /** Space between cubes, in world units. */
+  gap?: number;
+  /** Amount of light the crests emit. */
+  glow?: number;
+  /** Number of cubes per side. */
+  gridSize?: number;
   /** Start random waves when the pointer stops. */
   idleRipples?: boolean;
+  /** Camera tilt from top-down, in radians. */
+  tilt?: number;
+  variant: 'perspective';
+  /** Color of the wave crests. */
+  waveColor?: string;
 };
 
 // Perspective variant: a tilted 3D grid with glowing wave crests.
-const PerspectiveCubes = ({
+const PerspectiveCubes: FC<PerspectiveCubesProps> = ({
   className,
   gridSize = 44,
   gap = 0.08,
@@ -42,7 +42,7 @@ const PerspectiveCubes = ({
   amplitude = 0.5,
   tilt = 0.7,
   idleRipples = true,
-}: PerspectiveCubesProps) => {
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const updateRef = useRef<((delta: number) => void) | null>(null);

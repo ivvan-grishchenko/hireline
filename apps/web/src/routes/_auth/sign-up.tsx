@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import { SignUpForm } from '@components/auth/sign-up-form';
 import { Card, CardContent } from '@components/ui/card';
@@ -21,16 +21,13 @@ const LeftContent = () => (
   </>
 );
 
-const ResumeOption = ({
-  description,
-  icon,
-  title,
-}: {
+type ResumeOptionsProps = {
+  className?: string;
   description: string;
   icon: ReactNode;
   title: string;
-  className?: string;
-}) => (
+};
+const ResumeOption: FC<ResumeOptionsProps> = ({ description, icon, title }) => (
   <Card className="from-primary/20 to-background/80 bg-linear-to-r">
     <CardContent className="flex-row items-center gap-4">
       <div className="bg-accent text-foreground flex size-11 shrink-0 items-center justify-center rounded-lg">

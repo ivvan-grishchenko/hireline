@@ -4,6 +4,7 @@ import type { ArgumentsHost } from '@nestjs/common';
 import type { HttpAdapterHost } from '@nestjs/core';
 import type { Mock } from 'vitest';
 
+import { CooldownException } from '@exception/cooldown.exception';
 import {
   BadRequestException,
   ConflictException,
@@ -360,6 +361,69 @@ describe('AllExceptionFilter', () => {
       catchException(new BadRequestException('plain message'), host);
 
       expect(getResponseBody(httpAdapter)).not.toHaveProperty('details');
+    });
+  });
+
+  describe('retryAfter', () => {
+    it('should carry retryAfter from a cooldown exception into the body and header', () => {
+      const setHeader = vi.fn<(name: string, value: string) => void>();
+      const cooldownResponse = { sent: false, setHeader };
+
+      catchException(new CooldownException(42), createHost(request, cooldownResponse));
+
+      const body = getResponseBody(httpAdapter);
+
+      expect(body).toEqual({
+        errorCode: 'TOO_MANY_REQUESTS',
+        message: 'Please wait before trying again',
+        path: PATH,
+        retryAfter: 42,
+        statusCode: HttpStatus.TOO_MANY_REQUESTS,
+        timestamp: NOW_ISO,
+      });
+      expect(setHeader).toHaveBeenCalledWith('Retry-After', '42');
+    });
+
+    it('should carry retryAfter 0 from a cooldown exception into the body and header', () => {
+      const setHeader = vi.fn<(name: string, value: string) => void>();
+      const cooldownResponse = { sent: false, setHeader };
+
+      catchException(new CooldownException(0), createHost(request, cooldownResponse));
+
+      const body = getResponseBody(httpAdapter);
+
+      expect(body).toEqual({
+        errorCode: 'TOO_MANY_REQUESTS',
+        message: 'Please wait before trying again',
+        path: PATH,
+        retryAfter: 0,
+        statusCode: HttpStatus.TOO_MANY_REQUESTS,
+        timestamp: NOW_ISO,
+      });
+      expect(setHeader).toHaveBeenCalledWith('Retry-After', '0');
+    });
+
+    it('should omit retryAfter when the exception does not declare a valid one', () => {
+      catchException(new BadRequestException({ message: 'bad', retryAfter: -1 }), host);
+
+      const body = getResponseBody(httpAdapter);
+
+      expect(body).not.toHaveProperty('retryAfter');
+    });
+
+    it('should read retryAfter declared on the exception instance when the payload has none', () => {
+      const exception = Object.assign(new BadRequestException('bad'), { retryAfter: 7 });
+      const withHeader = { sent: false, setHeader: vi.fn<(name: string, value: string) => void>() };
+
+      catchException(exception, createHost(request, withHeader));
+
+      expect(getResponseBody(httpAdapter).retryAfter).toBe(7);
+    });
+
+    it('should omit retryAfter when it is not a whole number', () => {
+      catchException(new BadRequestException({ message: 'bad', retryAfter: 1.5 }), host);
+
+      expect(getResponseBody(httpAdapter)).not.toHaveProperty('retryAfter');
     });
   });
 

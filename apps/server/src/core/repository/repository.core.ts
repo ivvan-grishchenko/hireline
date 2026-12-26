@@ -21,6 +21,17 @@ abstract class RepositoryCore<
     protected readonly name: TName,
   ) {}
 
+  /** Drizzle cannot index `db.query` by a generic key, so the cast is localized here. */
+  private get model(): {
+    findFirst(args?: FindFirstArgs<TName>): Promise<SelectModel<TTable> | undefined>;
+    findMany(args?: FindManyArgs<TName>): Promise<SelectModel<TTable>[]>;
+  } {
+    return this.db.query[this.name] as unknown as {
+      findFirst(args?: FindFirstArgs<TName>): Promise<SelectModel<TTable> | undefined>;
+      findMany(args?: FindManyArgs<TName>): Promise<SelectModel<TTable>[]>;
+    };
+  }
+
   async count(where?: SQL): Promise<number> {
     return this.db.$count(this.table, where);
   }
@@ -56,17 +67,6 @@ abstract class RepositoryCore<
       .set(data)
       .where(where)
       .returning()) as unknown as SelectModel<TTable>[];
-  }
-
-  /** Drizzle cannot index `db.query` by a generic key, so the cast is localized here. */
-  private get model(): {
-    findFirst(args?: FindFirstArgs<TName>): Promise<SelectModel<TTable> | undefined>;
-    findMany(args?: FindManyArgs<TName>): Promise<SelectModel<TTable>[]>;
-  } {
-    return this.db.query[this.name] as unknown as {
-      findFirst(args?: FindFirstArgs<TName>): Promise<SelectModel<TTable> | undefined>;
-      findMany(args?: FindManyArgs<TName>): Promise<SelectModel<TTable>[]>;
-    };
   }
 }
 

@@ -19,6 +19,47 @@ export class MfaAuthStore implements MfaStore {
     storage.registerSource({ mfa: this });
   }
 
+  async claimTotpStep(userId: string, step: number): Promise<boolean> {
+    // Conditional: a code's time step is accepted once.
+    const claimed = await this.db
+      .update(mfaAuthenticators)
+      .set({ lastUsedStep: step })
+      .where(
+        and(
+          eq(mfaAuthenticators.userId, userId),
+          or(isNull(mfaAuthenticators.lastUsedStep), lt(mfaAuthenticators.lastUsedStep, step)),
+        ),
+      )
+      .returning({ userId: mfaAuthenticators.userId });
+
+    return claimed.length === 1;
+  }
+
+  async clearMfaFailures(userId: string): Promise<void> {
+    await this.db.delete(mfaFailures).where(eq(mfaFailures.userId, userId));
+  }
+
+  async consumeRecoveryCode(userId: string, hash: string): Promise<boolean> {
+    // Conditional: of two requests with the same code, one deletes the row.
+    const consumed = await this.db
+      .delete(mfaRecoveryCodes)
+      .where(and(eq(mfaRecoveryCodes.userId, userId), eq(mfaRecoveryCodes.codeHash, hash)))
+      .returning({ userId: mfaRecoveryCodes.userId });
+
+    return consumed.length === 1;
+  }
+
+  countMfaFailures(userId: string, windowMs: number, now: number): Promise<number> {
+    return this.db.$count(
+      mfaFailures,
+      and(eq(mfaFailures.userId, userId), gt(mfaFailures.failedAt, new Date(now - windowMs))),
+    );
+  }
+
+  async countRecoveryCodes(userId: string): Promise<number> {
+    return this.db.$count(mfaRecoveryCodes, eq(mfaRecoveryCodes.userId, userId));
+  }
+
   async getTotp(userId: string): Promise<TotpRecord | undefined> {
     const [row] = await this.db
       .select()
@@ -29,6 +70,30 @@ export class MfaAuthStore implements MfaStore {
 
     const { userId: _, ...totp } = row;
     return withoutNulls(totp);
+  }
+
+  async recordMfaFailure(userId: string, windowMs: number, now: number): Promise<number> {
+    // Insert, then count, each committed on its own (no transaction): every attempt
+    // counts itself and all those recorded before it.
+    await this.db.insert(mfaFailures).values({ failedAt: new Date(now), userId });
+
+    const failures = await this.countMfaFailures(userId, windowMs, now);
+
+    await this.db.delete(mfaFailures).where(lte(mfaFailures.failedAt, new Date(now - windowMs)));
+
+    return failures;
+  }
+
+  async saveRecoveryCodes(userId: string, hashes: string[]): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(mfaRecoveryCodes).where(eq(mfaRecoveryCodes.userId, userId));
+
+      if (hashes.length > 0) {
+        await tx
+          .insert(mfaRecoveryCodes)
+          .values([...new Set(hashes)].map((codeHash) => ({ codeHash, userId })));
+      }
+    });
   }
 
   async saveTotp(userId: string, record: TotpRecord | null): Promise<void> {
@@ -53,70 +118,5 @@ export class MfaAuthStore implements MfaStore {
         },
         target: mfaAuthenticators.userId,
       });
-  }
-
-  async claimTotpStep(userId: string, step: number): Promise<boolean> {
-    // Conditional: a code's time step is accepted once.
-    const claimed = await this.db
-      .update(mfaAuthenticators)
-      .set({ lastUsedStep: step })
-      .where(
-        and(
-          eq(mfaAuthenticators.userId, userId),
-          or(isNull(mfaAuthenticators.lastUsedStep), lt(mfaAuthenticators.lastUsedStep, step)),
-        ),
-      )
-      .returning({ userId: mfaAuthenticators.userId });
-
-    return claimed.length === 1;
-  }
-
-  async saveRecoveryCodes(userId: string, hashes: string[]): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx.delete(mfaRecoveryCodes).where(eq(mfaRecoveryCodes.userId, userId));
-
-      if (hashes.length > 0) {
-        await tx
-          .insert(mfaRecoveryCodes)
-          .values([...new Set(hashes)].map((codeHash) => ({ codeHash, userId })));
-      }
-    });
-  }
-
-  async consumeRecoveryCode(userId: string, hash: string): Promise<boolean> {
-    // Conditional: of two requests with the same code, one deletes the row.
-    const consumed = await this.db
-      .delete(mfaRecoveryCodes)
-      .where(and(eq(mfaRecoveryCodes.userId, userId), eq(mfaRecoveryCodes.codeHash, hash)))
-      .returning({ userId: mfaRecoveryCodes.userId });
-
-    return consumed.length === 1;
-  }
-
-  async countRecoveryCodes(userId: string): Promise<number> {
-    return this.db.$count(mfaRecoveryCodes, eq(mfaRecoveryCodes.userId, userId));
-  }
-
-  async recordMfaFailure(userId: string, windowMs: number, now: number): Promise<number> {
-    // Insert, then count, each committed on its own (no transaction): every attempt
-    // counts itself and all those recorded before it.
-    await this.db.insert(mfaFailures).values({ failedAt: new Date(now), userId });
-
-    const failures = await this.countMfaFailures(userId, windowMs, now);
-
-    await this.db.delete(mfaFailures).where(lte(mfaFailures.failedAt, new Date(now - windowMs)));
-
-    return failures;
-  }
-
-  countMfaFailures(userId: string, windowMs: number, now: number): Promise<number> {
-    return this.db.$count(
-      mfaFailures,
-      and(eq(mfaFailures.userId, userId), gt(mfaFailures.failedAt, new Date(now - windowMs))),
-    );
-  }
-
-  async clearMfaFailures(userId: string): Promise<void> {
-    await this.db.delete(mfaFailures).where(eq(mfaFailures.userId, userId));
   }
 }

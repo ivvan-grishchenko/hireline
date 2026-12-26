@@ -28,6 +28,15 @@ const exceptionSchema = z
       description: 'Request path that produced the error',
       examples: ['/auth/sign-up'],
     }),
+    retryAfter: z
+      .number()
+      .int()
+      .nonnegative()
+      .optional()
+      .meta({
+        description: 'Seconds to wait before retrying; present on 429 responses',
+        examples: [60],
+      }),
     statusCode: z.number().int().min(100).max(599),
     timestamp: z.iso.datetime().meta({
       description: 'Time the error was produced, in ISO 8601 format',
