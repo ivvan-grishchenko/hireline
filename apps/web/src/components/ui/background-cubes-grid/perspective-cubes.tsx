@@ -1,11 +1,11 @@
-import type { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from 'react';
 
-import { useResolvedColors } from "@hooks/use-resolved-colors";
-import { cn } from "cn";
-import { useAnimationFrame, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef } from "react";
+import { useResolvedColors } from '@hooks/use-resolved-colors';
+import { cn } from 'cn';
+import { useAnimationFrame, useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useRef } from 'react';
 
-import { createPerspectiveScene } from "./create-perspective-scene";
+import { createPerspectiveScene } from './create-perspective-scene';
 
 type PerspectiveCubesProps = {
   /** Wave height. */
@@ -25,7 +25,7 @@ type PerspectiveCubesProps = {
   idleRipples?: boolean;
   /** Camera tilt from top-down, in radians. */
   tilt?: number;
-  variant: "perspective";
+  variant: 'perspective';
   /** Color of the wave crests. */
   waveColor?: string;
 };
@@ -35,9 +35,9 @@ const PerspectiveCubes: FC<PerspectiveCubesProps> = ({
   className,
   gridSize = 44,
   gap = 0.08,
-  baseColor = "var(--muted)",
-  waveColor = "var(--primary)",
-  backgroundColor = "var(--background)",
+  baseColor = 'var(--muted)',
+  waveColor = 'var(--primary)',
+  backgroundColor = 'var(--background)',
   glow = 0.9,
   amplitude = 0.5,
   tilt = 0.7,
@@ -77,7 +77,7 @@ const PerspectiveCubes: FC<PerspectiveCubesProps> = ({
     <div
       ref={containerRef}
       aria-hidden
-      className={cn("absolute inset-0 overflow-hidden", className)}
+      className={cn('absolute inset-0 overflow-hidden', className)}
       style={containerStyles}
     >
       <canvas ref={canvasRef} className="block h-full w-full outline-none" />

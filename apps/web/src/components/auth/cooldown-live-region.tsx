@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import type { FC } from 'react';
 
 interface CooldownLiveRegionProps {
   secondsLeft: number;
@@ -16,7 +16,7 @@ const CooldownLiveRegion: FC<CooldownLiveRegionProps> = ({ secondsLeft }) => {
   const announcement =
     minutesLeft > 1
       ? `You can resend in about ${minutesLeft} minutes`
-      : "You can resend in less than a minute";
+      : 'You can resend in less than a minute';
 
   return (
     <span aria-live="polite" className="sr-only" role="status">

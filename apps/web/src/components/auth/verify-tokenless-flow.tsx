@@ -1,20 +1,20 @@
-import type { FC } from "react";
+import type { FC } from 'react';
 
-import { Alert, AlertDescription, AlertTitle } from "@components/ui/alert";
-import { Badge } from "@components/ui/badge";
-import { Button } from "@components/ui/button";
-import { describeAuthError } from "@feature/auth/auth.errors";
+import { Alert, AlertDescription, AlertTitle } from '@components/ui/alert';
+import { Badge } from '@components/ui/badge';
+import { Button } from '@components/ui/button';
+import { describeAuthError } from '@feature/auth/auth.errors';
 import {
   emailVerificationCooldownOptions,
   resendVerificationMutation,
-} from "@feature/auth/auth.options";
-import { formatCountdown, useCooldown } from "@hooks/use-cooldown";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { AlertCircleIcon, MailIcon } from "lucide-react";
-import { useCallback } from "react";
+} from '@feature/auth/auth.options';
+import { formatCountdown, useCooldown } from '@hooks/use-cooldown';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { AlertCircleIcon, MailIcon } from 'lucide-react';
+import { useCallback } from 'react';
 
-import { CooldownLiveRegion } from "./cooldown-live-region";
+import { CooldownLiveRegion } from './cooldown-live-region';
 
 interface TokenlessFlowProps {
   email: string;
@@ -61,7 +61,7 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
           <AlertDescription>
             {
               describeAuthError(resend.error, {
-                conflictMessage: "This email address is already verified",
+                conflictMessage: 'This email address is already verified',
               }).message
             }
           </AlertDescription>
@@ -98,10 +98,10 @@ const TokenlessFlow: FC<TokenlessFlowProps> = ({ email }) => {
         onClick={handleOnClick}
       >
         {resend.isPending
-          ? "Sending verification email"
+          ? 'Sending verification email'
           : secondsLeft > 0
             ? `Resend verification email in ${formatCountdown(secondsLeft)}`
-            : "Resend verification email"}
+            : 'Resend verification email'}
       </Button>
       <CooldownLiveRegion secondsLeft={secondsLeft} />
       <p className="text-muted-foreground text-sm">

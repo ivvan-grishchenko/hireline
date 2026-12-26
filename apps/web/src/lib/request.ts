@@ -1,11 +1,11 @@
-import type { ApiPath } from "@constants/endpoints";
-import type { Exception, ExceptionDetail } from "@hireline/contracts/error";
+import type { ApiPath } from '@constants/endpoints';
+import type { Exception, ExceptionDetail } from '@hireline/contracts/error';
 
-import { exceptionSchema } from "@hireline/contracts/error";
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestHeaders } from "@tanstack/react-start/server";
+import { exceptionSchema } from '@hireline/contracts/error';
+import { createIsomorphicFn } from '@tanstack/react-start';
+import { getRequestHeaders } from '@tanstack/react-start/server';
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 class ApiError extends Error {
   constructor(
@@ -16,7 +16,7 @@ class ApiError extends Error {
     public readonly data: unknown,
   ) {
     super(exception?.message ?? `Request failed with status ${status}`);
-    this.name = "ApiError";
+    this.name = 'ApiError';
   }
 
   get details(): ExceptionDetail[] {
@@ -44,14 +44,14 @@ class ApiError extends Error {
  */
 const forwardHeaders = createIsomorphicFn()
   .server((): Record<string, string> => {
-    const cookie = getRequestHeaders().get("cookie");
+    const cookie = getRequestHeaders().get('cookie');
     return cookie ? { cookie } : {};
   })
   .client((): Record<string, string> => ({}));
 
 type Params = Record<string, string | number | boolean | null | undefined>;
-type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-interface RequestOptions extends Omit<RequestInit, "body" | "method" | "headers"> {
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+interface RequestOptions extends Omit<RequestInit, 'body' | 'method' | 'headers'> {
   body?: unknown; // plain objects are JSON-encoded, FormData is passed through
   headers?: Record<string, string>;
   params?: Params; // query string
@@ -78,11 +78,11 @@ const request = async <T>(
 
   const res = await fetch(buildUrl(path, params), {
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
-    credentials: "include",
+    credentials: 'include',
     ...init,
     headers: {
-      Accept: "application/json",
-      ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
+      Accept: 'application/json',
+      ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...forwardHeaders(),
       ...headers,
     },
@@ -92,8 +92,8 @@ const request = async <T>(
   // fetch doesn't reject on 4xx/5xx, so parse first and throw ourselves.
   // Read as text first: empty-body successes (204, or a 202 with no payload)
   // must not reach res.json(), which throws on an empty string.
-  const isJson = res.headers.get("content-type")?.includes("application/json");
-  const text = res.status === 204 ? "" : await res.text();
+  const isJson = res.headers.get('content-type')?.includes('application/json');
+  const text = res.status === 204 ? '' : await res.text();
 
   let data: unknown = text ? text : undefined;
 
@@ -114,14 +114,14 @@ const request = async <T>(
 };
 
 const api = {
-  delete: <T = void>(path: ApiPath, opts?: RequestOptions) => request<T>("DELETE", path, opts),
-  get: <T>(path: ApiPath, opts?: RequestOptions) => request<T>("GET", path, opts),
+  delete: <T = void>(path: ApiPath, opts?: RequestOptions) => request<T>('DELETE', path, opts),
+  get: <T>(path: ApiPath, opts?: RequestOptions) => request<T>('GET', path, opts),
   patch: <T>(path: ApiPath, body?: unknown, opts?: RequestOptions) =>
-    request<T>("PATCH", path, { ...opts, body }),
+    request<T>('PATCH', path, { ...opts, body }),
   post: <T>(path: ApiPath, body?: unknown, opts?: RequestOptions) =>
-    request<T>("POST", path, { ...opts, body }),
+    request<T>('POST', path, { ...opts, body }),
   put: <T>(path: ApiPath, body?: unknown, opts?: RequestOptions) =>
-    request<T>("PUT", path, { ...opts, body }),
+    request<T>('PUT', path, { ...opts, body }),
 };
 
 export { ApiError, request, api };

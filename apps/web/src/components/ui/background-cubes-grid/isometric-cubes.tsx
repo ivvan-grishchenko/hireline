@@ -1,11 +1,11 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties } from 'react';
 
-import { useResolvedColors } from "@hooks/use-resolved-colors";
-import { cn } from "cn";
-import { useAnimationFrame, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef } from "react";
+import { useResolvedColors } from '@hooks/use-resolved-colors';
+import { cn } from 'cn';
+import { useAnimationFrame, useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useRef } from 'react';
 
-import { createIsometricScene } from "./create-isometric-scene";
+import { createIsometricScene } from './create-isometric-scene';
 
 type IsometricCubesProps = {
   /** Wave height, in tiles. */
@@ -33,7 +33,7 @@ type IsometricCubesProps = {
   speed?: number;
   /** Top face color. */
   topColor?: string;
-  variant?: "isometric";
+  variant?: 'isometric';
 };
 
 // Isometric variant: a flat field of cubes that ripples under the pointer.
@@ -41,15 +41,15 @@ const IsometricCubes = ({
   className,
   cellSize = 150,
   gap = 0.025,
-  topColor = "var(--background)",
-  leftColor = "var(--muted)",
-  rightColor = "var(--border)",
+  topColor = 'var(--background)',
+  leftColor = 'var(--muted)',
+  rightColor = 'var(--border)',
   amplitude = 0.7,
   speed = 7,
   damping = 0.08,
   idleRipples = true,
   idleDelay = 1.5,
-  glowColor = "var(--ring)",
+  glowColor = 'var(--ring)',
   glow = 0.5,
 }: IsometricCubesProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -88,7 +88,7 @@ const IsometricCubes = ({
     <div
       ref={containerRef}
       aria-hidden
-      className={cn("absolute inset-0 overflow-hidden", className)}
+      className={cn('absolute inset-0 overflow-hidden', className)}
       style={containerStyles}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />

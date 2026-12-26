@@ -1,16 +1,17 @@
-import { Alert, AlertDescription, AlertTitle } from "@components/ui/alert";
-import { Button, buttonVariants } from "@components/ui/button";
-import { Skeleton as SkeletonUi } from "@components/ui/skeleton";
-import { meQueryOptions } from "@feature/auth/auth.options";
-import { ApiError } from "@lib/request";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { AlertCircleIcon } from "lucide-react";
-import type { FC } from "react";
-import { useCallback } from "react";
+import type { FC } from 'react';
 
-import { TokenFlow } from "./verify-token-flow";
-import { TokenlessFlow } from "./verify-tokenless-flow";
+import { Alert, AlertDescription, AlertTitle } from '@components/ui/alert';
+import { Button, buttonVariants } from '@components/ui/button';
+import { Skeleton as SkeletonUi } from '@components/ui/skeleton';
+import { meQueryOptions } from '@feature/auth/auth.options';
+import { ApiError } from '@lib/request';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { AlertCircleIcon } from 'lucide-react';
+import { useCallback } from 'react';
+
+import { TokenFlow } from './verify-token-flow';
+import { TokenlessFlow } from './verify-tokenless-flow';
 
 const Skeleton = () => (
   <div aria-busy="true" className="flex flex-col items-start justify-start gap-5" role="status">
@@ -35,7 +36,7 @@ export const VerifyEmail: FC<VerifyEmailProps> = ({ token }) => {
   const isSignedIn = !!me.data?.email;
   const { refetch: refetchMe } = me;
 
-  const handleRetry = useCallback(async () => await refetchMe(), [refetchMe]);
+  const handleRetry = useCallback(() => void refetchMe(), [refetchMe]);
 
   if (token) return <TokenFlow email={me.data?.email} isSignedIn={isSignedIn} token={token} />;
 
@@ -53,7 +54,7 @@ export const VerifyEmail: FC<VerifyEmailProps> = ({ token }) => {
           <AlertTitle>You're signed out</AlertTitle>
           <AlertDescription>Sign in to check on your verification.</AlertDescription>
         </Alert>
-        <Link to="/sign-in" className={buttonVariants({ variant: "outline" })}>
+        <Link to="/sign-in" className={buttonVariants({ variant: 'outline' })}>
           Go to sign in
         </Link>
       </div>
@@ -80,7 +81,7 @@ export const VerifyEmail: FC<VerifyEmailProps> = ({ token }) => {
           <h2 className="text-foreground text-4xl font-bold">Email verified</h2>
           <p className="text-muted-foreground text-base">{me.data.email} is confirmed.</p>
         </div>
-        <Link to="/" className={buttonVariants({ className: "w-full" })}>
+        <Link to="/" className={buttonVariants({ className: 'w-full' })}>
           Continue to Hireline
         </Link>
       </div>

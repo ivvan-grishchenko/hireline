@@ -1,14 +1,14 @@
-import { VerifyEmail } from "@components/auth/verify-email";
-import { Alert, AlertDescription, AlertTitle } from "@components/ui/alert";
-import { Button } from "@components/ui/button";
-import { Card, CardContent, CardHeader } from "@components/ui/card";
-import { meQueryOptions } from "@feature/auth/auth.options";
-import { ApiError } from "@lib/request";
-import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { AlertCircleIcon, CircleCheckIcon } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { z } from "zod";
+import { VerifyEmail } from '@components/auth/verify-email';
+import { Alert, AlertDescription, AlertTitle } from '@components/ui/alert';
+import { Button } from '@components/ui/button';
+import { Card, CardContent, CardHeader } from '@components/ui/card';
+import { meQueryOptions } from '@feature/auth/auth.options';
+import { ApiError } from '@lib/request';
+import { useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { AlertCircleIcon, CircleCheckIcon } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { z } from 'zod';
 
 const searchSchema = z.object({
   token: z.string().optional(),
@@ -16,16 +16,16 @@ const searchSchema = z.object({
 
 const rightContent: { description: string; title: string }[] = [
   {
-    description: "Only someone with access to this inbox can finish signing up",
-    title: "Your account is protected",
+    description: 'Only someone with access to this inbox can finish signing up',
+    title: 'Your account is protected',
   },
   {
-    description: "Everything Hireline offers opens up once the address is confirmed",
-    title: "Templates and PDF export unlock",
+    description: 'Everything Hireline offers opens up once the address is confirmed',
+    title: 'Templates and PDF export unlock',
   },
   {
-    description: "Password resets and sign-in links go to this address",
-    title: "Recover your account by email",
+    description: 'Password resets and sign-in links go to this address',
+    title: 'Recover your account by email',
   },
 ];
 
@@ -91,14 +91,15 @@ const VerifyEmailErrorComponent = () => {
           Something went wrong on our side. Try again in a moment.
         </AlertDescription>
       </Alert>
-      <Button variant="outline" onClick={handleRetry}>
+      {/* oxlint-disable-next-line react-perf/jsx-no-new-function-as-prop */}
+      <Button variant="outline" onClick={() => void handleRetry()}>
         Try again
       </Button>
     </div>
   );
 };
 
-export const Route = createFileRoute("/_auth/verify-email")({
+export const Route = createFileRoute('/_auth/verify-email')({
   component: VerifyEmailRoute,
   errorComponent: VerifyEmailErrorComponent,
   loader: async ({ context }) => {
