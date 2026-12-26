@@ -15,11 +15,11 @@ if raw then
 end
 local delay = math.min(tonumber(ARGV[2]) * tonumber(ARGV[4]) ^ count, tonumber(ARGV[3]))
 local expires = now + tonumber(ARGV[5])
-local until = now + delay
+local untilMs = now + delay
 redis.call('SET', KEYS[1],
-  cjson.encode({ value = { count = count + 1, ['until'] = until }, expires = expires }),
+  cjson.encode({ value = { count = count + 1, ['until'] = untilMs }, expires = expires }),
   'PX', ARGV[5])
-return until`;
+return untilMs`;
 
 const RELEASE_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
