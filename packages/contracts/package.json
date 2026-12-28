@@ -4,24 +4,24 @@
   "exports": {
     "./auth": {
       "types": "./src/auth/index.ts",
-      "default": "./dist/auth/index.js"
+      "default": "./dist/auth/index.mjs"
     },
     "./error": {
       "types": "./src/error/index.ts",
-      "default": "./dist/error/index.js"
+      "default": "./dist/error/index.mjs"
     },
     "./refresh-token": {
       "types": "./src/refresh-token/index.ts",
-      "default": "./dist/refresh-token/index.js"
+      "default": "./dist/refresh-token/index.mjs"
     },
     "./user": {
       "types": "./src/user/index.ts",
-      "default": "./dist/user/index.js"
+      "default": "./dist/user/index.mjs"
     }
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "typecheck": "tsc --noEmit"
@@ -33,6 +33,7 @@
   "devDependencies": {
     "@hireline/oxlint-config": "workspace:*",
     "@hireline/typescript-config": "workspace:*",
+    "tsdown": "^0.23.4",
     "typescript": "^7.0.2"
   }
 }

@@ -4,7 +4,8 @@
 # Build from the repository root (the monorepo context is required so the
 # workspace package @hireline/contracts resolves into the Vite build):
 #
-#   docker build -f apps/web/Dockerfile -t hireline-web .
+#   docker build -f apps/web/Dockerfile -t hireline-web \
+#     --build-arg VITE_API_URL=https://api.example.com .
 #
 # Toolchain is pinned to the versions in the root package.json
 # (Node 24.21.0 / pnpm 12.29.0).
@@ -40,6 +41,11 @@ COPY packages/contracts ./packages/contracts
 COPY packages/database ./packages/database
 COPY packages/typescript-config ./packages/typescript-config
 
+# Vite inlines VITE_API_URL (import.meta.env) at build time, so it must be a
+# build arg — a runtime env var cannot rewrite the built bundle.
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+
 RUN --mount=type=cache,target=/app/.turbo/cache \
   pnpm exec turbo run build --filter=@hireline/web...
 
@@ -49,7 +55,7 @@ RUN --mount=type=cache,target=/app/.turbo/cache \
 # self-contained Node server listening on $PORT), so the runtime image
 # needs no node_modules at all.
 FROM node:24.21.0-alpine AS runtime
-ENV NODE_ENV=production
+ENV NODE_ENV=production PORT=3001
 RUN addgroup -S hireline && adduser -S hireline -G hireline
 WORKDIR /app/apps/web
 
@@ -57,4 +63,5 @@ COPY --from=builder /app/apps/web/package.json ./package.json
 COPY --from=builder /app/apps/web/.output ./.output
 
 USER hireline
+EXPOSE 3001
 CMD ["node", ".output/server/index.mjs"]

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { emailSchema } from './email.schema.js';
-import { passwordSchema } from './password.schema.js';
+import { emailSchema } from './email.schema';
+import { passwordSchema } from './password.schema';
 
 const signInSchema = z.object({
   email: emailSchema,

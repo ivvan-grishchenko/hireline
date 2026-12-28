@@ -135,7 +135,10 @@ from the repository root — the monorepo context is required:
 
 ```bash
 docker build -f apps/server/Dockerfile -t hireline-server .
-docker build -f apps/web/Dockerfile -t hireline-web .
+# VITE_API_URL is inlined into the web bundle at build time (Vite import.meta.env),
+# so it must be passed as a build arg, not a runtime env var:
+docker build -f apps/web/Dockerfile -t hireline-web \
+  --build-arg VITE_API_URL=https://api.example.com .
 ```
 
 The root `.dockerignore` keeps `node_modules`, local build outputs and
@@ -152,6 +155,7 @@ docker run --rm -p 3000:3000 \
   -e JWT_SECRET=... -e JWT_TTL=15m -e TOTP_ENCRYPTION_KEY=... \
   -e MAIL_API_KEY=... -e MAIL_FROM=... \
   -e GOOGLE_CLIENT_ID=... -e GOOGLE_CLIENT_SECRET=... \
+  -e REDIS_URL=redis://host:6379 \
   hireline-server
 curl http://localhost:3000/docs
 
@@ -161,8 +165,15 @@ curl http://localhost:3001/
 ```
 
 On Railway, point each service at its Dockerfile with the repository root as
-the build context, and set `APP_PORT` on the server service to the value of
-Railway's injected `PORT` (the web service listens on `PORT` directly).
+the build context, and set `VITE_API_URL` as a _build_ variable on the web
+service (Railway build variables are available to the Dockerfile build; a
+runtime variable is too late — the value is baked into the bundle). Set
+`APP_PORT` on the server service to the value of Railway's injected `PORT`
+(the web service listens on `PORT` directly, default 3001).
+
+The images do not run database migrations: against a fresh database, apply
+them from a full checkout (`pnpm --filter @hireline/database db:migrate`)
+as part of the deploy, before pointing traffic at the new server release.
 
 ## Build, lint, typecheck, test, format
 
