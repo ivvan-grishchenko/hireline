@@ -7,7 +7,7 @@
 #   docker build -f apps/server/Dockerfile -t hireline-server .
 #
 # Toolchain is pinned to the versions in the root package.json
-# (Node 24.21.0 / pnpm 12.29.0, see BEN-79).
+# (Node 24.21.0 / pnpm 12.29.0).
 
 FROM node:24.21.0-alpine AS base
 RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
@@ -20,9 +20,8 @@ RUN apk add --no-cache python3 make g++
 
 # Copy every workspace manifest first so `pnpm install` stays off the
 # layer cache.
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json ./
 COPY apps/server/package.json ./apps/server/package.json
-COPY apps/web/package.json ./apps/web/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
 COPY packages/database/package.json ./packages/database/package.json
 COPY packages/generators/package.json ./packages/generators/package.json
@@ -32,16 +31,21 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/packag
 RUN pnpm install --frozen-lockfile
 
 # Copy the sources the server build needs (config packages included because
-# the tsconfig files extend them), then build the workspace dependencies in
-# order and prune devDependencies for the runtime stage.
+# the tsconfig files extend them). Turbo builds the workspace dependencies
+# (@hireline/contracts, @hireline/database) in graph order via the `^build`
+# dependsOn in turbo.json, then the server itself — the trailing `...` means
+# "this package plus its dependencies". Turbo's graph includes
+# devDependencies, so @hireline/generators (dev-only, hence its source copy
+# above) is built too and then pruned away with the other devDependencies;
+# it never reaches the runtime stage.
 COPY apps/server ./apps/server
+COPY packages/generators ./packages/generators
 COPY packages/contracts ./packages/contracts
 COPY packages/database ./packages/database
 COPY packages/typescript-config ./packages/typescript-config
 
-RUN pnpm --filter @hireline/database build \
-  && pnpm --filter @hireline/contracts build \
-  && pnpm --filter @hireline/server build \
+RUN --mount=type=cache,target=/app/.turbo/cache \
+  pnpm exec turbo run build --filter=@hireline/server... \
   && pnpm prune --prod
 
 # --- runtime ---------------------------------------------------------------

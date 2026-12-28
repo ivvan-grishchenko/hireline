@@ -5,14 +5,11 @@
 
 # Dependencies (reinstalled inside the image from pnpm-lock.yaml)
 **/node_modules
-node_modules
 
 # Local build outputs (rebuilt inside the image)
 **/dist
-dist
 **/.output
 **/.turbo
-.turbo
 coverage
 **/coverage
 
@@ -29,7 +26,6 @@ coverage
 .vscode
 .idea
 .DS_Store
-*.log
 *.tsbuildinfo
 
 # Local Docker / Compose artifacts not needed to build the images
