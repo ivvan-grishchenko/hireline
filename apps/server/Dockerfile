@@ -7,10 +7,10 @@
 #   docker build -f apps/server/Dockerfile -t hireline-server .
 #
 # Toolchain is pinned to the versions in the root package.json
-# (Node 24.21.0 / pnpm 12.29.0).
+# (Node 24.21.0 / pnpm 12.31.0).
 
 FROM node:24.21.0-alpine AS base
-RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.31.0 --activate
 WORKDIR /app
 
 # --- builder ---------------------------------------------------------------

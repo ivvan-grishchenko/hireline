@@ -23,7 +23,7 @@ Issues and specs live in Linear (project **Hireline**), not in GitHub Issues
 
 - **Node.js 24.21.0** — pinned in `.node-version` / `.nvmrc` and in the root
   `engines` field. With nvm: `nvm install` then `nvm use`.
-- **pnpm 12.29.0** — pinned via `packageManager` in the root `package.json`.
+- **pnpm 12.31.0** — pinned via `packageManager` in the root `package.json`.
   Enable Corepack (`corepack enable`) so the pinned version is used.
 - **Docker** (with Docker Compose) — only needed for the local database and
   observability stack. If you already have a PostgreSQL database, you can
@@ -129,7 +129,7 @@ pnpm --filter @hireline/web dev       # web app on 3001
 
 ## Production Docker images
 
-Each app has a pinned production image (Node 24.21.0 / pnpm 12.29.0, the
+Each app has a pinned production image (Node 24.21.0 / pnpm 12.31.0, the
 versions in the root `package.json`) for the Railway deploy target. Build
 from the repository root — the monorepo context is required:
 
