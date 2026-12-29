@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { retryAfterSchema } from '../common';
+
 const verificationTokenSchema = z.object({
   token: z
     .string()
@@ -26,10 +28,7 @@ const emailVerificationResultSchema = z
 
 const emailVerificationCooldownSchema = z
   .object({
-    retryAfter: z.number().int().nonnegative().meta({
-      description:
-        'Amount of seconds left before retrying to request email verification link again',
-    }),
+    retryAfter: retryAfterSchema,
   })
   .meta({ examples: [{ retryAfter: 60 }] });
 

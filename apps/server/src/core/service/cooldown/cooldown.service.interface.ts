@@ -16,5 +16,5 @@ export interface ICooldownService {
    * Acquire, run `action`, and give the attempt back if it throws.
    * Throws CooldownException (429 with `retryAfter`) while cooling down.
    */
-  run<T>(subject: string, action: () => Promise<T>): Promise<T>;
+  run<T>(subject: string, action: () => T | Promise<T>): Promise<T>;
 }

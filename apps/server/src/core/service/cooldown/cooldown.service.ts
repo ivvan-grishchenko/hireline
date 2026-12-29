@@ -46,7 +46,7 @@ export abstract class CooldownService implements ICooldownService {
     return Math.ceil(Math.max(0, until - Date.now()) / 1_000);
   }
 
-  async run<T>(subject: string, action: () => Promise<T>): Promise<T> {
+  async run<T>(subject: string, action: () => T | Promise<T>): Promise<T> {
     const acquiredUntil = await this.acquireAttempt(subject);
 
     // max(1): the cooldown may have just expired between the two reads

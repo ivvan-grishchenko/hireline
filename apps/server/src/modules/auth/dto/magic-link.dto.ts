@@ -1,6 +1,5 @@
+import { emailSchema } from '@hireline/contracts/auth';
 import { z } from 'zod';
-
-import { emailSchema } from './password-reset.dto';
 
 const magicLinkRequestSchema = emailSchema.extend({
   redirectTo: z
