@@ -6,7 +6,11 @@ const endpoints = {
       resendCooldown: '/auth/email/verification/cooldown',
       verify: '/auth/email/verify',
     },
-    forgotPassword: '/auth/password/forgot',
+    forgotPassword: {
+      forgot: '/auth/password/forgot',
+      forgotCooldown: '/auth/password/forgot/cooldown',
+      reset: '/auth/password/reset',
+    },
     me: '/auth/me',
     mfa: {
       confirm: '/auth/mfa/confirm',
@@ -14,7 +18,6 @@ const endpoints = {
       enroll: '/auth/mfa/enroll',
       verify: '/auth/mfa/verify',
     },
-    resetPassword: '/auth/password/reset',
     session: (id: string) => `/auth/sessions/${encodeURIComponent(id)}` as const,
     sessions: '/auth/sessions',
     signIn: '/auth/sign-in',

@@ -1,25 +1,34 @@
+import type { ICooldownService } from '@core/service/cooldown';
+import type { EmailDto, ResetPasswordDto } from '@hireline/contracts/auth';
 import type { PasswordResetResult } from '@nestjs/authentication';
 import type { Mocked } from '@suites/unit';
 
+import { CooldownException } from '@exception/cooldown.exception';
 import { faker } from '@faker-js/faker';
+import { AUTH_INJECT } from '@module/auth/auth.enum';
 import { PasswordResetService } from '@nestjs/authentication';
 import { BadRequestException } from '@nestjs/common';
 import { TestBed } from '@suites/unit';
-import { beforeAll, describe, expect } from 'vitest';
-
-import type { EmailDto, ResetPasswordDto } from '../dto';
+import { beforeAll, beforeEach, describe, expect } from 'vitest';
 
 import { PasswordResetController } from './password-reset.controller';
 
 describe('passwordResetController', () => {
   let unit: PasswordResetController;
   let passwordResetService: Mocked<PasswordResetService>;
+  let cooldownService: Mocked<ICooldownService>;
 
   beforeAll(async () => {
     const testBed = await TestBed.solitary(PasswordResetController).compile();
 
     unit = testBed.unit;
     passwordResetService = testBed.unitRef.get(PasswordResetService);
+    cooldownService = testBed.unitRef.get<ICooldownService>(
+      AUTH_INJECT.PASSWORD_RESET_COOLDOWN_SERVICE,
+    );
+
+    // The auto-mocked `run` never invokes its action, so stub it to pass through like the real one.
+    cooldownService.run.mockImplementation(async (_subject, action) => action());
   });
 
   describe('forgot', () => {
@@ -29,17 +38,26 @@ describe('passwordResetController', () => {
       body = { email: faker.internet.email() };
     });
 
-    it('should fail when service fails', () => {
+    it('should fail when service fails', async () => {
       passwordResetService.request.mockThrow('request error');
 
-      expect(() => unit.forgot(body)).toThrow('request error');
+      await expect(unit.forgot(body)).rejects.toThrow('request error');
     });
 
-    it('should succeed and not throw errors', () => {
+    it('should succeed and not throw errors', async () => {
       passwordResetService.request.mockReturnValue();
 
-      expect(() => unit.forgot(body)).not.toThrow();
+      await expect(unit.forgot(body)).resolves.toBeUndefined();
+      expect(cooldownService.run).toHaveBeenCalledWith(body.email, expect.any(Function));
       expect(passwordResetService.request).toHaveBeenCalledWith(body.email);
+    });
+
+    it('should not request a reset when the cooldown refuses', async () => {
+      passwordResetService.request.mockClear();
+      cooldownService.run.mockRejectedValueOnce(new CooldownException(60));
+
+      await expect(unit.forgot(body)).rejects.toThrow(CooldownException);
+      expect(passwordResetService.request).not.toHaveBeenCalled();
     });
   });
 
@@ -76,6 +94,29 @@ describe('passwordResetController', () => {
       expect(passwordResetService.reset).toHaveBeenCalledWith(body.token, body.password, {
         signIn: true,
       });
+    });
+  });
+
+  describe('getCooldown', () => {
+    let body: EmailDto;
+
+    beforeEach(() => {
+      body = { email: faker.internet.email() };
+    });
+
+    it('should fail when cooldown service fails', async () => {
+      cooldownService.remaining.mockRejectedValue('remaining error');
+
+      await expect(unit.getCooldown(body)).rejects.toThrow('remaining error');
+    });
+
+    it('should return correct response', async () => {
+      cooldownService.remaining.mockResolvedValue(42);
+
+      const response = await unit.getCooldown(body);
+
+      expect(response).toEqual({ retryAfter: 42 });
+      expect(cooldownService.remaining).toHaveBeenCalledWith(body.email);
     });
   });
 });

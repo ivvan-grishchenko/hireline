@@ -9,6 +9,7 @@ export const AUTH_INJECT = {
   MFA_AUTH_STORE: 'AuthMfaAuthStore',
   OIDC_AUTH_PROVIDER: 'AuthOidcAuthProvider',
   OIDC_AUTH_STORE: 'AuthOidcAuthStore',
+  PASSWORD_RESET_COOLDOWN_SERVICE: 'AuthPasswordResetCooldownService',
   PASSWORD_RESET_MAILER: 'AuthPasswordResetMailer',
   REFRESH_TOKEN_AUTH_STORE: 'AuthRefreshTokenAuthStore',
   SESSION_AUTH_PROVIDER: 'AuthSessionAuthProvider',

@@ -1,8 +1,6 @@
-export type { EmailDto, ResetPasswordDto } from './password-reset.dto';
 export type { TokenRequestDto, RefreshTokenDto } from './token.dto';
 export type { MagicLinkRequestDto, MagicLinkTokenDto } from './magic-link.dto';
 
-export { emailSchema, passwordResetResultSchema, resetPasswordSchema } from './password-reset.dto';
 export { tokenRequestSchema, refreshTokenSchema, tokenPairSchema } from './token.dto';
 export {
   magicLinkRequestSchema,

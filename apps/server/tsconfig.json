@@ -13,7 +13,8 @@
       "@filter/*": ["./src/filters/*"],
       "@interceptor/*": ["./src/interceptors/*"],
       "@module/*": ["./src/modules/*"],
-      "@util/*": ["./src/utility/*"]
+      "@util/*": ["./src/utility/*"],
+      "@test/*": ["./test/*"]
     }
   },
   "include": [
