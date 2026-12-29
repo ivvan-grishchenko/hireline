@@ -36,7 +36,7 @@ const ResetPasswordFields = withForm({
             <form.AppField name="password">
               {(field) => (
                 <field.PasswordField
-                  autoComplete="current-password"
+                  autoComplete="new-password"
                   disabled={disabled}
                   error={fieldErrors['password']}
                   id="password"
@@ -49,7 +49,7 @@ const ResetPasswordFields = withForm({
             <form.AppField name="confirmPassword">
               {(field) => (
                 <field.PasswordField
-                  autoComplete="current-password"
+                  autoComplete="new-password"
                   disabled={disabled}
                   error={fieldErrors['confirmPassword']}
                   id="confirmPassword"
@@ -86,11 +86,18 @@ const ResetPasswordForm: FC<ResetPasswordFormProps> = ({ token }) => {
     },
   });
 
-  const { fieldErrors, message } = describeAuthError(resetPassword.error);
+  const mfaRequired = !!resetPassword.data?.mfaRequired;
+
+  const { fieldErrors, message } = describeAuthError(resetPassword.error, {
+    mfaRequired: resetPassword.data?.mfaRequired,
+  });
 
   return (
     <ResetPasswordFields
-      disabled={!hydrated || resetPassword.isPending}
+      // A successful reset that is waiting on a second factor has already
+      // spent the token: keep the form (and its message) up, don't let it be
+      // resubmitted into an invalid-token error.
+      disabled={!hydrated || resetPassword.isPending || mfaRequired}
       fieldErrors={fieldErrors}
       form={form}
       message={message}

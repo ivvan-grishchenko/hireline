@@ -12,6 +12,7 @@ type TextFieldProps = {
   hint?: string;
   id: string;
   label: ReactNode;
+  onChange?: (value: string) => void;
   placeholder?: string;
   type?: 'email' | 'text';
 };
@@ -32,6 +33,7 @@ const TextField = ({
   hint,
   id,
   label,
+  onChange,
   placeholder,
   type = 'text',
 }: TextFieldProps) => {
@@ -45,8 +47,11 @@ const TextField = ({
   const accessibleLabel = typeof label === 'string' ? label : undefined;
 
   const handleOnChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => field.handleChange(event.target.value),
-    [field],
+    (event: ChangeEvent<HTMLInputElement>) => {
+      field.handleChange(event.target.value);
+      onChange?.(event.target.value);
+    },
+    [field, onChange],
   );
 
   return (

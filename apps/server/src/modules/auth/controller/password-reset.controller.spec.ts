@@ -3,6 +3,7 @@ import type { EmailDto, ResetPasswordDto } from '@hireline/contracts/auth';
 import type { PasswordResetResult } from '@nestjs/authentication';
 import type { Mocked } from '@suites/unit';
 
+import { CooldownException } from '@exception/cooldown.exception';
 import { faker } from '@faker-js/faker';
 import { AUTH_INJECT } from '@module/auth/auth.enum';
 import { PasswordResetService } from '@nestjs/authentication';
@@ -47,7 +48,16 @@ describe('passwordResetController', () => {
       passwordResetService.request.mockReturnValue();
 
       await expect(unit.forgot(body)).resolves.toBeUndefined();
+      expect(cooldownService.run).toHaveBeenCalledWith(body.email, expect.any(Function));
       expect(passwordResetService.request).toHaveBeenCalledWith(body.email);
+    });
+
+    it('should not request a reset when the cooldown refuses', async () => {
+      passwordResetService.request.mockClear();
+      cooldownService.run.mockRejectedValueOnce(new CooldownException(60));
+
+      await expect(unit.forgot(body)).rejects.toThrow(CooldownException);
+      expect(passwordResetService.request).not.toHaveBeenCalled();
     });
   });
 

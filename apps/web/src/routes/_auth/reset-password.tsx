@@ -1,14 +1,29 @@
 import { ResetPasswordForm } from '@components/auth/reset-password-form';
-import { resetPasswordSchema } from '@hireline/contracts/auth';
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 
+// Plain optional string (like verify-email): an empty `?token=` must reach
+// beforeLoad's redirect, not fail search validation into a route error.
 const searchSchema = z.object({
-  token: resetPasswordSchema.shape.token.catch(''),
+  token: z.string().optional(),
 });
 
 const RouteComponent = () => {
-  const search = Route.useSearch();
+  const { token: searchToken } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  // Keep the token the page was opened with even after it is stripped from
+  // the URL below, so resetting is not interrupted by the search change.
+  // The single-use credential must not sit in the address bar, history or
+  // any referrer surface for the hour it stays valid.
+  const [token] = useState(() => searchToken ?? '');
+
+  useEffect(() => {
+    if (!searchToken) return;
+
+    void navigate({ replace: true, search: {} });
+  }, [searchToken, navigate]);
 
   return (
     <>
@@ -17,7 +32,7 @@ const RouteComponent = () => {
         Choose a new password for your account.
       </p>
       <div className="mt-8">
-        <ResetPasswordForm token={search.token} />
+        <ResetPasswordForm token={token} />
       </div>
     </>
   );

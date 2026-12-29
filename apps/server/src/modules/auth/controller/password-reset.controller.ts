@@ -22,7 +22,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiAcceptedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle, minutes } from '@nestjs/throttler';
+import { SkipThrottle, Throttle, minutes } from '@nestjs/throttler';
 import { IpUtil } from '@util/ip.util';
 
 @Public()
@@ -48,7 +48,7 @@ export class PasswordResetController {
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     description:
-      'Starts a password reset if the address belongs to an account. Every address gets the same `202` answer, whether or not it is registered, so the endpoint cannot be used to enumerate accounts. The link goes to the address stored on the account, never to the one typed in the form.',
+      'Starts a password reset if the address belongs to an account. Every address gets the same `202` answer, whether or not it is registered, so the endpoint cannot be used to enumerate accounts. The link goes to the address stored on the account, never to the one typed in the form. While the per-address cooldown is active every address likewise gets the same `429` answer with `retryAfter` (seconds).',
     operationId: 'requestPasswordReset',
     summary: 'Request a password reset link',
   })
@@ -57,17 +57,26 @@ export class PasswordResetController {
   })
   @ApiErrorResponses({
     [HttpStatus.UNPROCESSABLE_ENTITY]: 'The request body failed validation',
+    [HttpStatus.TOO_MANY_REQUESTS]: 'Password reset cooldown active; see retryAfter (seconds)',
   })
   async forgot(@Body({ schema: emailSchema }) body: EmailDto) {
     await this.cooldownService.run(body.email, () => this.passwordResetService.request(body.email));
   }
 
   // The client reads this on mount/refresh to restore the countdown.
+  // Skip the global per-account throttler: this read names an email in the
+  // body, so it would otherwise also draw from the 5/15min account bucket
+  // and 429 legitimate countdown reads long before the 30/min below.
+  @SkipThrottle({ account: true })
   @Throttle({ default: { limit: 30, ttl: minutes(1) } })
   @Post('forgot/cooldown')
   @HttpCode(HttpStatus.OK)
   @ApiResponses(forgotPasswordCooldownSchema, {
     [HttpStatus.OK]: 'Amount of seconds left before retry',
+  })
+  @ApiErrorResponses({
+    [HttpStatus.UNPROCESSABLE_ENTITY]: 'The request body failed validation',
+    [HttpStatus.TOO_MANY_REQUESTS]: 'Too many cooldown checks; retry after a moment',
   })
   @ApiOperation({
     operationId: 'getForgotPasswordCooldown',
